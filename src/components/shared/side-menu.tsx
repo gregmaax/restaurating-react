@@ -5,8 +5,7 @@ import Link from "next/link";
 import {
   BookOpen,
   ChevronUp,
-  Folder,
-  Heart,
+  Bookmark,
   LogOut,
   LockKeyhole,
 } from "lucide-react";
@@ -56,11 +55,16 @@ export function SideMenu({
       .join("")
       .toUpperCase() ?? "U";
   return (
-    <Sidebar className="border-none" variant="sidebar" collapsible="offcanvas">
+    <Sidebar
+      className="border-sidebar-border"
+      variant="sidebar"
+      collapsible="offcanvas"
+    >
       <SidebarHeader className="gap-7 px-5 pb-5 pt-7">
         <Link
           href={preview ? "/" : "/categories"}
           aria-label="Restaurating, accueil"
+          onClick={() => setOpenMobile(false)}
         >
           <Brand />
         </Link>
@@ -69,7 +73,7 @@ export function SideMenu({
             <Link href="/auth/signin">Créer mon carnet</Link>
           </Button>
         ) : (
-          <CreateCategoryDialog />
+          <CreateCategoryDialog className="w-full rounded-full border border-primary bg-transparent text-primary shadow-none hover:bg-secondary" />
         )}
       </SidebarHeader>
       <SidebarContent className="px-3">
@@ -80,7 +84,7 @@ export function SideMenu({
                 <SidebarMenuButton
                   asChild
                   isActive={preview || pathname === "/categories"}
-                  className="h-11 rounded-lg px-3 font-medium data-[active=true]:border data-[active=true]:shadow-sm"
+                  className="h-11 rounded-lg px-3 font-medium data-[active=true]:text-primary"
                 >
                   <Link
                     href={preview ? "/" : "/categories"}
@@ -97,7 +101,7 @@ export function SideMenu({
         <SidebarGroup className="mt-3">
           <SidebarGroupLabel className="mb-2 flex justify-between px-3 text-xs">
             Mes catégories
-            <span className="rounded bg-sand/40 px-1.5 py-0.5 tabular-nums">
+            <span className="rounded bg-white px-1.5 py-0.5 tabular-nums">
               {categories.length}
             </span>
           </SidebarGroupLabel>
@@ -115,7 +119,7 @@ export function SideMenu({
                     isActive={
                       !preview && pathname === `/categories/${category.slug}`
                     }
-                    className="h-11 rounded-lg px-3 data-[active=true]:border data-[active=true]:shadow-sm"
+                    className="h-11 rounded-lg px-3 data-[active=true]:text-primary"
                   >
                     <Link
                       href={
@@ -125,13 +129,13 @@ export function SideMenu({
                       }
                       onClick={() => setOpenMobile(false)}
                     >
-                      <Folder
+                      <Bookmark
                         className={
                           index % 3 === 0
-                            ? "text-coral"
+                            ? "fill-[#ffb5ab] text-[#c22a20]"
                             : index % 3 === 1
-                              ? "text-[#bd862d]"
-                              : "text-cocoa"
+                              ? "fill-[#ffda58] text-[#975e00]"
+                              : "fill-[#b2c5ff] text-primary"
                         }
                       />
                       <span className="truncate">{category.name}</span>
@@ -142,16 +146,6 @@ export function SideMenu({
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        <div className="mx-2 mt-auto rounded-xl bg-secondary/80 p-4">
-          <Heart className="mb-2 h-5 w-5 text-primary" aria-hidden="true" />
-          <p className="text-sm font-medium text-foreground">
-            Le goût des bons souvenirs
-          </p>
-          <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-            La petite trattoria, le brunch du dimanche… Gardez les tables qui
-            comptent.
-          </p>
-        </div>
       </SidebarContent>
       <SidebarFooter className="m-4 mt-6 border-t px-0 pt-4">
         {preview ? (
@@ -167,7 +161,7 @@ export function SideMenu({
                   <SidebarMenuButton className="h-14 px-2">
                     <Avatar className="h-9 w-9">
                       <AvatarImage src={user?.image ?? ""} alt="" />
-                      <AvatarFallback className="bg-[#ffe2d5] text-xs font-semibold text-primary">
+                      <AvatarFallback className="bg-[#ffecad] text-xs font-semibold text-primary">
                         {initials}
                       </AvatarFallback>
                     </Avatar>
