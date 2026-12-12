@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, Star, Utensils } from "lucide-react";
-import { auth } from "~/auth";
+import { currentSession } from "~/lib/auth";
 import { Button } from "~/components/ui/button";
 import { Brand } from "~/components/shared/brand";
 import RestaurantList from "~/components/restaurants/restaurants-list";
@@ -78,7 +78,7 @@ const restaurants: Restaurant[] = examples.map(
 );
 
 export default async function HomePage() {
-  const session = await auth();
+  const session = await currentSession();
   if (session?.user) redirect("/categories");
   return (
     <div className="min-h-svh px-0 md:p-3">

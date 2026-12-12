@@ -15,7 +15,7 @@
     --secondary: 24 75% 94%;
     --secondary-foreground: 8 62% 38%;
     --muted: 36 33% 96%;
-    --muted-foreground: 25 13% 44%;
+    --muted-foreground: 25 13% 38%;
     --accent: 24 75% 94%;
     --accent-foreground: 8 62% 38%;
     --destructive: 0 61% 43%;
@@ -83,9 +83,6 @@
   }
   .page-title {
     @apply text-3xl font-semibold tracking-[-0.045em] sm:text-4xl;
-  }
-  .stat-icon {
-    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl;
   }
   .filter-select {
     @apply h-11 max-w-full pr-10;

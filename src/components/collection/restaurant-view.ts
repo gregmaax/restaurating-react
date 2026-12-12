@@ -9,6 +9,15 @@ export const normalizeSearch = (value: string) =>
     .toLocaleLowerCase("fr")
     .trim();
 
+export function restaurantCities(restaurants: Restaurant[]) {
+  const cities = new Map<string, string>();
+  for (const { city } of restaurants) {
+    const key = normalizeSearch(city);
+    if (key && !cities.has(key)) cities.set(key, city.trim());
+  }
+  return [...cities.values()].sort((a, b) => a.localeCompare(b, "fr"));
+}
+
 export function selectRestaurants(
   restaurants: Restaurant[],
   filters: {
@@ -19,14 +28,17 @@ export function selectRestaurants(
   },
 ) {
   const query = normalizeSearch(filters.search);
+  const city = normalizeSearch(filters.city);
   return restaurants
     .filter((restaurant) => {
-      const matchesSearch = normalizeSearch(
-        `${restaurant.name} ${restaurant.city} ${restaurant.description ?? ""}`,
-      ).includes(query);
+      const matchesSearch =
+        !query ||
+        normalizeSearch(
+          `${restaurant.name} ${restaurant.city} ${restaurant.description ?? ""}`,
+        ).includes(query);
       return (
         matchesSearch &&
-        (!filters.city || restaurant.city === filters.city) &&
+        (!filters.city || normalizeSearch(restaurant.city) === city) &&
         (filters.tab !== "favorites" || (restaurant.rating ?? 0) >= 4) &&
         (filters.tab !== "unrated" || restaurant.rating == null)
       );
@@ -38,7 +50,7 @@ export function selectRestaurants(
           (b.rating ?? 0) - (a.rating ?? 0) ||
           a.name.localeCompare(b.name, "fr")
         );
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      return b.createdAt.getTime() - a.createdAt.getTime();
     });
 }
 
@@ -49,9 +61,7 @@ export function restaurantStats(restaurants: Restaurant[]) {
     favorites: restaurants.filter((restaurant) => (restaurant.rating ?? 0) >= 4)
       .length,
     unrated: restaurants.length - rated.length,
-    cities: new Set(
-      restaurants.map((restaurant) => normalizeSearch(restaurant.city)),
-    ).size,
+    cities: restaurantCities(restaurants).length,
     average: rated.length
       ? (
           rated.reduce((sum, restaurant) => sum + restaurant.rating!, 0) /
