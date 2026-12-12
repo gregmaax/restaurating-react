@@ -1,5 +1,6 @@
 "use client";
 
+import { TablePicker } from "./table-picker";
 import { useMemo, useState } from "react";
 import {
   ArrowUpDown,
@@ -185,6 +186,13 @@ export default function RestaurantList({
           </div>
         </div>
       </div>
+      <div className="mb-3 flex min-h-9 items-center justify-between gap-2">
+        <p role="status" className="text-sm text-muted-foreground">
+          {visible.length} restaurant{visible.length > 1 ? "s" : ""}
+          {filtered ? ` sur ${restaurants.length}` : ""}
+        </p>
+        {visible.length > 1 && <TablePicker results={visible} />}
+      </div>
       {visible.length ? (
         <div
           className={
@@ -336,17 +344,6 @@ export default function RestaurantList({
           </Button>
         </div>
       )}
-      <div className="mt-4 flex items-center justify-between gap-4 text-xs text-muted-foreground">
-        <p role="status" aria-live="polite">
-          {visible.length} restaurant{visible.length > 1 ? "s" : ""}
-          {filtered ? ` sur ${restaurants.length}` : " dans ce carnet"}
-        </p>
-        <p className="hidden sm:block">
-          {preview
-            ? "Restaurants d'exemple"
-            : "Vos bonnes adresses, pour vous."}
-        </p>
-      </div>
     </section>
   );
 }
