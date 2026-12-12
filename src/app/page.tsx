@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, Star, Utensils } from "lucide-react";
+import { CoverArt } from "~/components/shared/cover";
+import { ArrowUpRight } from "lucide-react";
 import { currentSession } from "~/lib/auth";
 import { Button } from "~/components/ui/button";
 import { Brand } from "~/components/shared/brand";
@@ -22,7 +23,7 @@ const categories: Category[] = categoryNames.map((name, index) => ({
 }));
 const examples = [
   {
-    name: "La petite trattoria",
+    name: "La Petite Trattoria",
     city: "Paris",
     description: "Les pâtes fraîches et la grande tablée du vendredi.",
     rating: 5,
@@ -31,21 +32,21 @@ const examples = [
   {
     name: "Maison Sésame",
     city: "Lyon",
-    description: "Un déjeuner au soleil, à refaire.",
+    description: "Le gâteau au citron et la terrasse au soleil.",
     rating: 4,
     category: 2,
   },
   {
-    name: "Bistrot des amis",
+    name: "Bistrot des Amis",
     city: "Bordeaux",
     description: "La cuisine du marché, tout simplement.",
     rating: 5,
     category: 2,
   },
   {
-    name: "Osteria Alba",
+    name: "La Marée",
     city: "Paris",
-    description: "Une adresse conseillée pour notre prochaine sortie.",
+    description: "Demander la table près de la fenêtre.",
     rating: null,
     category: 1,
   },
@@ -81,73 +82,58 @@ export default async function HomePage() {
   const session = await currentSession();
   if (session?.user) redirect("/categories");
   return (
-    <div className="min-h-svh px-0 md:p-3">
-      <div className="mx-auto min-h-svh max-w-[1440px] bg-white md:rounded-2xl md:border">
-        <header className="flex h-20 items-center justify-between gap-2 border-b px-4 sm:px-8 lg:px-10">
-          <Link href="/" aria-label="Restaurating, accueil">
-            <Brand />
-          </Link>
-          <Button asChild size="sm" className="px-3 text-xs sm:px-4 sm:text-sm">
-            <Link href="/auth/signin">Se connecter</Link>
-          </Button>
-        </header>
-        <main className="page-content">
-          <section className="relative isolate mb-9 overflow-hidden rounded-2xl bg-ivory p-6 sm:p-8">
-            <div className="relative z-10 max-w-[520px]">
-              <h1 className="text-3xl font-semibold leading-[1.13] tracking-[-0.055em] text-foreground sm:text-[42px]">
-                Le carnet de vos
-                <br className="hidden sm:block" /> bonnes tables.
-              </h1>
-              <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                Les restaurants à essayer. Ceux que vous avez aimés. Et tous les
-                souvenirs qui vont avec.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-4">
-                <Button asChild>
-                  <Link href="/auth/signin">
-                    Créer mon carnet
-                    <ArrowUpRight />
-                  </Link>
-                </Button>
-                <span className="text-xs text-muted-foreground">
-                  Personnel. Privé. À votre goût.
-                </span>
-              </div>
-            </div>
-            <div
-              className="pointer-events-none absolute -right-14 top-1/2 hidden h-[280px] w-[280px] -translate-y-1/2 items-center justify-center rounded-full border-[18px] border-white/60 bg-[#ffe2d5]/60 shadow-[inset_0_0_0_2px_#dfd3ba,0_0_0_1px_#dfd3ba] xl:flex"
-              aria-hidden="true"
-            >
-              <div className="flex h-[190px] w-[190px] items-center justify-center rounded-full border border-sand bg-white/75">
-                <Utensils className="h-14 w-14 rotate-[-15deg] stroke-[1.3] text-primary" />
-              </div>
-              <span className="absolute bottom-12 left-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-honey text-cocoa">
-                <Star className="h-6 w-6 fill-current" />
-              </span>
-            </div>
-          </section>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight">
-                Un aperçu de votre carnet
-              </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Explorez ces restaurants d&apos;exemple. Votre carnet vous
-                attend.
-              </p>
-            </div>
-            <span className="rounded-full border bg-white px-3 py-1 text-xs text-muted-foreground">
-              Aperçu interactif
-            </span>
+    <div className="landing">
+      <header className="mx-auto flex max-w-[1280px] items-center justify-between gap-2 px-4 py-5 sm:px-10 lg:px-14">
+        <Link href="/" aria-label="Restaurating, accueil">
+          <Brand />
+        </Link>
+        <Button
+          asChild
+          variant="outline"
+          className="rounded-full border-primary bg-transparent px-3 text-xs text-primary sm:px-5 sm:text-sm"
+        >
+          <Link href="/auth/signin">Se connecter</Link>
+        </Button>
+      </header>
+      <main>
+        <section className="cover">
+          <div>
+            <h1 className="display-face">
+              Le carnet de vos
+              <br />
+              bonnes tables.
+            </h1>
+            <p>
+              Les adresses à tester, les plats à reprendre et les tables où vous
+              aimez revenir.
+            </p>
+            <Button asChild className="h-12 rounded-full px-6 text-base">
+              <Link href="/auth/signin">
+                Créer mon carnet <ArrowUpRight />
+              </Link>
+            </Button>
           </div>
-          <CollectionStats restaurants={restaurants} />
-          <RestaurantList
-            restaurants={restaurants}
-            categories={categories}
-            preview
-          />
-        </main>
-      </div>
+          <CoverArt />
+        </section>
+        <section className="sample" aria-labelledby="sample-title">
+          <div className="page-content">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+              <h2
+                id="sample-title"
+                className="display-face text-3xl font-bold tracking-tight sm:text-4xl"
+              >
+                Un carnet d’exemple
+              </h2>
+              <CollectionStats restaurants={restaurants} />
+            </div>
+            <RestaurantList
+              restaurants={restaurants}
+              categories={categories}
+              preview
+            />
+          </div>
+        </section>
+      </main>
     </div>
   );
 }

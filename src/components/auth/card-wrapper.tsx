@@ -27,7 +27,7 @@ export default function CardWrapper({
   showSocial,
 }: CardWrapperProps) {
   return (
-    <Card className="w-full max-w-[420px] rounded-2xl border bg-white p-3 shadow-[0_12px_60px_rgba(104,64,39,0.07)]">
+    <Card className="w-full max-w-[420px] rounded-2xl border bg-white p-3 shadow-none">
       <CardHeader>
         <Header label={headerLabel} />
       </CardHeader>

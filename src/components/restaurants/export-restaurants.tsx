@@ -7,15 +7,15 @@ import type { Restaurant } from "~/server/db/schema";
 
 export function ExportRestaurants({
   results,
-  categoryNames,
+  categoryById,
   preview,
 }: {
   results: Restaurant[];
-  categoryNames: ReadonlyMap<string, string>;
+  categoryById: ReadonlyMap<string, { name: string }>;
   preview: boolean;
 }) {
   function download() {
-    const file = new Blob([restaurantCsv(results, categoryNames)], {
+    const file = new Blob([restaurantCsv(results, categoryById)], {
       type: "text/csv;charset=utf-8",
     });
     const link = document.createElement("a");

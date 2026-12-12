@@ -124,7 +124,7 @@ it("exports only notebook fields and escapes spreadsheet formulas and multiline 
         description: 'Un "menu";\nà partager',
       }),
     ],
-    new Map([["category", "À essayer"]]),
+    new Map([["category", { name: "À essayer" }]]),
   );
   expect(csv.split("\r\n")[1]).toBe(
     `"' =1+1";"Paris";"À essayer";"";"Un ""menu"";\nà partager";"2026-01-01T12:00:00.000Z"`,

@@ -10,12 +10,12 @@ function cell(value: string) {
 
 export function restaurantCsv(
   results: Restaurant[],
-  categoryNames: ReadonlyMap<string, string>,
+  categoryById: ReadonlyMap<string, { name: string }>,
 ) {
   const rows = results.map((restaurant) => [
     restaurant.name,
     restaurant.city,
-    categoryNames.get(restaurant.categoryId) ?? "Sans catégorie",
+    categoryById.get(restaurant.categoryId)?.name ?? "Sans catégorie",
     restaurant.rating?.toString() ?? "",
     restaurant.description ?? "",
     restaurant.createdAt.toISOString(),
