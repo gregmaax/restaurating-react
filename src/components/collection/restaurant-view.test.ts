@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Restaurant } from "~/server/db/schema";
-import { restaurantStats, selectRestaurants } from "./restaurant-view";
+import {
+  restaurantCities,
+  restaurantStats,
+  selectRestaurants,
+} from "./restaurant-view";
 
 const restaurant = (id: string, values: Partial<Restaurant>): Restaurant => ({
   id,
@@ -60,6 +64,21 @@ describe("Restaurant collection", () => {
         tab: "unrated",
       }).map((item) => item.id),
     ).toEqual(["alba"]);
+  });
+
+  it("groups spelling variants in the city menu, statistics and results", () => {
+    const source = [
+      restaurant("a", { city: " Orléans " }),
+      restaurant("b", { city: "ORLEANS" }),
+      restaurant("c", { city: "Lyon" }),
+    ];
+    expect(restaurantCities(source)).toEqual(["Lyon", "Orléans"]);
+    expect(restaurantStats(source).cities).toBe(2);
+    expect(
+      selectRestaurants(source, { ...filters, city: "Orléans" }).map(
+        (r) => r.id,
+      ),
+    ).toEqual(["a", "b"]);
   });
 
   it("sorts notes with unrated restaurants last without changing the source", () => {

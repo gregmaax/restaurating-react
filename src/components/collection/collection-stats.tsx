@@ -9,54 +9,34 @@ export function CollectionStats({
 }) {
   const stats = restaurantStats(restaurants);
   const items = [
+    { label: "Restaurants", value: stats.total, icon: Utensils },
+    { label: "Bonnes tables", value: stats.favorites, icon: Heart },
+    { label: "Villes", value: stats.cities, icon: MapPin },
     {
-      label: "Restaurants",
-      value: stats.total,
-      detail: "Dans votre carnet",
-      icon: Utensils,
-      color: "bg-secondary text-primary",
-    },
-    {
-      label: "Bonnes tables",
-      value: stats.favorites,
-      detail: "Notées 4 ou 5 étoiles",
-      icon: Heart,
-      color: "bg-secondary text-primary",
-    },
-    {
-      label: "Villes",
-      value: stats.cities,
-      detail: "À explorer",
-      icon: MapPin,
-      color: "bg-ivory text-cocoa",
-    },
-    {
-      label: "Note moyenne",
-      value: stats.average ?? "—",
-      detail: stats.average ? "Sur 5 étoiles" : "Aucune note pour le moment",
+      label: "Moyenne",
+      value: stats.average ? stats.average + " / 5" : "—",
       icon: Star,
-      color: "bg-ivory text-cocoa",
     },
   ];
   return (
-    <div className="my-8 grid grid-cols-2 gap-y-6 rounded-2xl border bg-muted/40 px-5 py-6 lg:grid-cols-4">
-      {items.map(({ label, value, detail, icon: Icon, color }, index) => (
+    <dl className="my-6 grid grid-cols-2 gap-x-3 gap-y-4 rounded-xl bg-muted px-4 py-4 xl:grid-cols-4">
+      {items.map(({ label, value, icon: Icon }) => (
         <div
           key={label}
-          className={`flex items-start gap-3 px-1 sm:px-3 ${index ? "lg:border-l" : ""}`}
+          className="grid grid-cols-[auto_1fr] items-center gap-x-2 sm:gap-x-3"
         >
-          <span className={`stat-icon hidden sm:flex ${color}`}>
-            <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-xs text-muted-foreground sm:text-sm">{label}</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">
-              {value}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
-          </div>
+          <dt className="contents">
+            <Icon
+              className="row-span-2 h-4 w-4 text-primary sm:h-5 sm:w-5"
+              aria-hidden="true"
+            />
+            <span className="text-xs text-muted-foreground">{label}</span>
+          </dt>
+          <dd className="text-lg font-semibold tabular-nums tracking-tight sm:text-xl">
+            {value}
+          </dd>
         </div>
       ))}
-    </div>
+    </dl>
   );
 }
