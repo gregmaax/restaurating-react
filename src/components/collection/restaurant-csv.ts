@@ -1,0 +1,34 @@
+import type { Restaurant } from "~/server/db/schema";
+
+function cell(value: string) {
+  // Keep spreadsheet applications from interpreting user input as a formula.
+  const text = /^[\s\u0000-\u001f]*[=+@\-＝＋＠－]/u.test(value)
+    ? "'" + value
+    : value;
+  return '"' + text.replaceAll('"', '""') + '"';
+}
+
+export function restaurantCsv(
+  results: Restaurant[],
+  categoryNames: ReadonlyMap<string, string>,
+) {
+  const rows = results.map((restaurant) => [
+    restaurant.name,
+    restaurant.city,
+    categoryNames.get(restaurant.categoryId) ?? "Sans catégorie",
+    restaurant.rating?.toString() ?? "",
+    restaurant.description ?? "",
+    restaurant.createdAt.toISOString(),
+  ]);
+  rows.unshift([
+    "Restaurant",
+    "Ville",
+    "Catégorie",
+    "Note sur 5",
+    "Souvenir",
+    "Ajouté le (UTC)",
+  ]);
+  return (
+    "\uFEFF" + rows.map((row) => row.map(cell).join(";")).join("\r\n") + "\r\n"
+  );
+}

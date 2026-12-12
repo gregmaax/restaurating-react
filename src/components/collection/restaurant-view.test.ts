@@ -1,3 +1,4 @@
+import { restaurantCsv } from "./restaurant-csv";
 import { describe, expect, it } from "vitest";
 import type { Restaurant } from "~/server/db/schema";
 import {
@@ -113,4 +114,19 @@ describe("Restaurant collection", () => {
       average: null,
     });
   });
+});
+
+it("exports only notebook fields and escapes spreadsheet formulas and multiline memories", () => {
+  const csv = restaurantCsv(
+    [
+      restaurant("private-id", {
+        name: " =1+1",
+        description: 'Un "menu";\nà partager',
+      }),
+    ],
+    new Map([["category", "À essayer"]]),
+  );
+  expect(csv.split("\r\n")[1]).toBe(
+    `"' =1+1";"Paris";"À essayer";"";"Un ""menu"";\nà partager";"2026-01-01T12:00:00.000Z"`,
+  );
 });
