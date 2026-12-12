@@ -139,9 +139,6 @@ export default function RestaurantForm({
                     placeholder="Le nom de cette bonne table"
                   />
                 </FormControl>
-                <FormDescription>
-                  Le nom qui vous permettra de le retrouver.
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -202,7 +199,7 @@ export default function RestaurantForm({
                       field.onChange(parseInt(value, 10))
                     }
                     value={field.value?.toString() ?? ""}
-                    className="flex gap-2"
+                    className="flex gap-1 sm:gap-2"
                     aria-label="Votre note sur 5"
                     disabled={isPending}
                   >
@@ -218,7 +215,7 @@ export default function RestaurantForm({
                         </FormControl>
                         <FormLabel
                           htmlFor={`rating-${rating}`}
-                          className={`flex h-12 w-12 items-center justify-center gap-1 rounded-lg border peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 ${
+                          className={`flex h-12 w-11 items-center justify-center gap-1 rounded-lg border peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 sm:w-12 ${
                             field.value === rating
                               ? "border-primary bg-primary text-primary-foreground"
                               : "border-input bg-background hover:bg-muted/80"

@@ -18,10 +18,10 @@ export default async function CategoryDetails({
   ]);
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-5">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-5">
         <div>
           <h1 className="page-title">{category.name}</h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
             {category.description?.trim()
               ? category.description
               : "Toutes les bonnes adresses de cette catégorie."}
@@ -30,12 +30,14 @@ export default async function CategoryDetails({
         <CreateRestaurantDialog categoryId={category.id} />
       </div>
       {category.kind === "ORDINARY" && (
-        <div className="mt-5 flex gap-2">
+        <div className="mb-5 flex gap-2">
           <UpdateCategoryDialog category={category} />
           <DeleteCategoryDialog categoryId={category.id} />
         </div>
       )}
-      <CollectionStats restaurants={restaurants} />
+      <div className="mb-4">
+        <CollectionStats restaurants={restaurants} />
+      </div>
       <RestaurantList restaurants={restaurants} categories={categories} />
     </>
   );

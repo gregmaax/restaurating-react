@@ -29,8 +29,8 @@ export function EditorPanel({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
       <SheetContent className="form-panel w-full overflow-y-auto bg-white p-6 sm:max-w-[510px] sm:p-8">
-        <SheetHeader className="mb-8 border-b pb-6 pr-5 text-left">
-          <SheetTitle className="text-2xl font-semibold tracking-tight">
+        <SheetHeader className="mb-5 border-b pb-5 pr-8 text-left">
+          <SheetTitle className="display-face text-3xl font-bold tracking-tight text-primary [overflow-wrap:anywhere]">
             {title}
           </SheetTitle>
           <SheetDescription className="leading-relaxed">
