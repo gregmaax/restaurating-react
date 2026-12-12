@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Folder } from "lucide-react";
+
 import { getSpecificUserCategories } from "~/server/queries/categories";
 import { getAllUserRestaurants } from "~/server/queries/restaurants";
 import RestaurantList from "~/components/restaurants/restaurants-list";
@@ -42,35 +42,30 @@ export default async function CategoryPage() {
       </div>
       <CollectionStats restaurants={restaurants} />
       {categories.length > 0 && (
-        <section className="mb-8" aria-label="Mes catégories">
+        <section className="mb-4" aria-label="Mes catégories">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-medium">Mes catégories</h2>
             <span className="text-xs text-muted-foreground">
               {categories.length} catégorie{categories.length > 1 ? "s" : ""}
             </span>
           </div>
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            {categories.map((category, index) => {
+          <div className="flex gap-2 overflow-x-auto p-1">
+            {categories.map((category) => {
               const count = restaurantCounts.get(category.id) ?? 0;
               return (
                 <Link
                   key={category.id}
                   href={`/categories/${category.slug}`}
-                  className="flex min-w-[180px] max-w-[240px] shrink-0 items-center gap-3 rounded-xl border px-4 py-3 hover:border-primary/40 hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="flex min-h-11 max-w-[240px] shrink-0 items-center gap-2 rounded-full border px-4 text-sm hover:border-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <span
-                    className={`rounded-lg p-2 ${index % 3 === 0 ? "bg-secondary text-primary" : index % 3 === 1 ? "bg-ivory text-cocoa" : "bg-ivory text-cocoa"}`}
-                  >
-                    <Folder className="h-4 w-4" aria-hidden="true" />
+                  <span className="truncate">{category.name}</span>
+                  <span className="text-xs tabular-nums text-muted-foreground">
+                    {count}
+                    <span className="sr-only">
+                      {" "}
+                      restaurant{count > 1 ? "s" : ""}
+                    </span>
                   </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {category.name}
-                    </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {count} restaurant{count > 1 ? "s" : ""}
-                    </p>
-                  </div>
                 </Link>
               );
             })}

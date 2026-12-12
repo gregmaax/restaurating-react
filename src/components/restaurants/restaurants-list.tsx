@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowUpDown,
   LayoutGrid,
@@ -17,12 +17,13 @@ import type { Category, Restaurant } from "~/server/db/schema";
 import DeleteRestaurantDialog from "./delete-restaurant-dialog";
 import { UpdateRestaurantDialog } from "./update-restaurant-dialog";
 import {
-  restaurantStats,
+  restaurantCities,
   selectRestaurants,
   type RestaurantSort,
   type RestaurantTab,
 } from "~/components/collection/restaurant-view";
 
+const pageSize = 24;
 const colors = [
   "bg-[#ffe2d5] text-primary",
   "bg-[#ffeab5] text-cocoa",
@@ -51,19 +52,25 @@ export default function RestaurantList({
   const [tab, setTab] = useState<RestaurantTab>("all");
   const [sort, setSort] = useState<RestaurantSort>("recent");
   const [view, setView] = useState<"list" | "grid">("list");
-  const stats = restaurantStats(restaurants);
-  const visible = selectRestaurants(restaurants, { search, city, tab, sort });
-  const cities = [
-    ...new Set(restaurants.map((restaurant) => restaurant.city)),
-  ].sort((a, b) => a.localeCompare(b, "fr"));
+  const [limit, setLimit] = useState(pageSize);
+  const categoryNames = useMemo(
+    () => new Map(categories.map(({ id, name }) => [id, name])),
+    [categories],
+  );
+  const cities = useMemo(() => restaurantCities(restaurants), [restaurants]);
+  const visible = useMemo(
+    () => selectRestaurants(restaurants, { search, city, tab, sort }),
+    [restaurants, search, city, tab, sort],
+  );
   const filtered = !!search || !!city || tab !== "all";
-  const tabs: { value: RestaurantTab; label: string; count: number }[] = [
-    { value: "all", label: "Tous les restaurants", count: stats.total },
-    { value: "favorites", label: "Bonnes tables", count: stats.favorites },
-    { value: "unrated", label: "À noter", count: stats.unrated },
+  const tabs: { value: RestaurantTab; label: string }[] = [
+    { value: "all", label: "Tous les restaurants" },
+    { value: "favorites", label: "Bonnes tables" },
+    { value: "unrated", label: "À noter" },
   ];
 
   const resetFilters = () => {
+    setLimit(pageSize);
     setSearch("");
     setCity("");
     setTab("all");
@@ -71,47 +78,51 @@ export default function RestaurantList({
   return (
     <section aria-label="Votre carnet de restaurants">
       <div
-        className="flex gap-5 overflow-x-auto border-b sm:gap-7"
+        className="flex justify-between gap-2 border-b sm:justify-start sm:gap-7"
         aria-label="Filtrer par note"
       >
         {tabs.map((item) => (
           <button
             key={item.value}
             type="button"
-            onClick={() => setTab(item.value)}
+            onClick={() => {
+              setLimit(pageSize);
+              setTab(item.value);
+            }}
             aria-pressed={tab === item.value}
-            className={`flex shrink-0 items-center gap-2 border-b-2 px-0.5 pb-4 pt-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${tab === item.value ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            className={`flex min-h-11 shrink-0 items-center border-b-2 px-0.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${tab === item.value ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
           >
             <span className={item.value === "all" ? "hidden sm:inline" : ""}>
               {item.label}
             </span>
             {item.value === "all" && <span className="sm:hidden">Tous</span>}
-            <span
-              className={`rounded-md px-1.5 py-0.5 text-xs tabular-nums ${tab === item.value ? "bg-secondary text-primary" : "bg-muted text-muted-foreground"}`}
-            >
-              {item.count}
-            </span>
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-3 py-5">
-        <div className="relative min-w-[180px] flex-1 sm:max-w-sm">
+      <div className="grid grid-cols-2 items-center gap-2 py-4 sm:flex sm:flex-wrap sm:gap-3">
+        <div className="relative col-span-2 min-w-0 flex-1 sm:min-w-[220px] sm:max-w-sm">
           <Search
             className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground"
             aria-hidden="true"
           />
           <Input
             aria-label="Rechercher un restaurant"
-            placeholder="Un restaurant, une ville, un souvenir…"
+            placeholder="Nom, ville ou souvenir…"
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => {
+              setLimit(pageSize);
+              setSearch(event.target.value);
+            }}
             className="pl-10 pr-9"
           />
           {search && (
             <button
               type="button"
               aria-label="Effacer la recherche"
-              onClick={() => setSearch("")}
+              onClick={() => {
+                setLimit(pageSize);
+                setSearch("");
+              }}
               className="absolute right-2 top-2 rounded p-1.5 text-muted-foreground hover:bg-muted"
             >
               <X className="h-4 w-4" />
@@ -119,26 +130,32 @@ export default function RestaurantList({
           )}
         </div>
         <select
-          className="filter-select"
+          className="filter-select min-w-0 truncate pl-2 pr-7 text-xs sm:pl-3 sm:pr-10 sm:text-sm"
           aria-label="Filtrer par ville"
           value={city}
-          onChange={(event) => setCity(event.target.value)}
+          onChange={(event) => {
+            setLimit(pageSize);
+            setCity(event.target.value);
+          }}
         >
           <option value="">Toutes les villes</option>
           {cities.map((name) => (
             <option key={name}>{name}</option>
           ))}
         </select>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2 sm:ml-auto">
           <ArrowUpDown
             className="hidden h-4 w-4 text-muted-foreground sm:block"
             aria-hidden="true"
           />
           <select
             aria-label="Trier les restaurants"
-            className="h-11 border-transparent bg-muted/60 pr-10 text-muted-foreground"
+            className="h-11 w-full min-w-0 truncate bg-muted/60 pl-2 pr-7 text-xs sm:w-auto sm:pl-3 sm:pr-10 sm:text-sm"
             value={sort}
-            onChange={(event) => setSort(event.target.value as RestaurantSort)}
+            onChange={(event) => {
+              setLimit(pageSize);
+              setSort(event.target.value as RestaurantSort);
+            }}
           >
             <option value="recent">Ajouts récents</option>
             <option value="name">Nom de A à Z</option>
@@ -177,7 +194,7 @@ export default function RestaurantList({
           }
         >
           {view === "list" && (
-            <div className="hidden grid-cols-[minmax(180px,1.5fr)_minmax(110px,0.8fr)_minmax(100px,1fr)_100px_110px_80px] items-center gap-4 border-b bg-muted/70 px-5 py-3 text-xs text-muted-foreground lg:grid">
+            <div className="hidden grid-cols-[minmax(180px,1.5fr)_minmax(110px,0.8fr)_minmax(100px,1fr)_100px_110px_80px] items-center gap-4 border-b bg-muted/70 px-5 py-3 text-xs text-muted-foreground xl:grid">
               <span>Restaurant</span>
               <span>Ville</span>
               <span>Catégorie</span>
@@ -186,10 +203,8 @@ export default function RestaurantList({
               <span className="sr-only">Actions</span>
             </div>
           )}
-          {visible.map((restaurant) => {
-            const category = categories.find(
-              (item) => item.id === restaurant.categoryId,
-            );
+          {visible.slice(0, limit).map((restaurant) => {
+            const categoryName = categoryNames.get(restaurant.categoryId);
             const colorIndex =
               [...restaurant.name].reduce(
                 (sum, character) => sum + character.charCodeAt(0),
@@ -202,7 +217,7 @@ export default function RestaurantList({
               .join("")
               .toLocaleUpperCase("fr");
             const actions = preview ? null : (
-              <div className="order-5 flex justify-end gap-1 lg:order-none">
+              <div className="order-5 flex justify-end gap-1 xl:order-none">
                 <UpdateRestaurantDialog
                   restaurant={restaurant}
                   categories={categories}
@@ -216,7 +231,7 @@ export default function RestaurantList({
             return view === "grid" ? (
               <article
                 key={restaurant.id}
-                className="flex flex-col rounded-2xl border p-5"
+                className="flex min-w-0 flex-col rounded-2xl border p-5 [overflow-wrap:anywhere]"
               >
                 <div className="mb-5 flex items-center justify-between">
                   <span className={`restaurant-initials ${colors[colorIndex]}`}>
@@ -238,7 +253,7 @@ export default function RestaurantList({
                 </p>
                 <div className="flex items-center justify-between gap-2 border-t pt-4">
                   <span className="truncate rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
-                    {category?.name ?? "Sans catégorie"}
+                    {categoryName ?? "Sans catégorie"}
                   </span>
                   {actions}
                 </div>
@@ -246,9 +261,9 @@ export default function RestaurantList({
             ) : (
               <article
                 key={restaurant.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b px-5 py-4 last:border-b-0 hover:bg-muted/60 lg:grid-cols-[minmax(180px,1.5fr)_minmax(110px,0.8fr)_minmax(100px,1fr)_100px_110px_80px] lg:items-center lg:gap-4"
+                className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 border-b px-3 py-4 last:border-b-0 hover:bg-muted/60 sm:px-5 xl:grid-cols-[minmax(180px,1.5fr)_minmax(110px,0.8fr)_minmax(100px,1fr)_100px_110px_80px] xl:items-center xl:gap-4 xl:gap-y-4"
               >
-                <div className="order-1 col-span-2 flex min-w-0 items-center gap-3 lg:order-none lg:col-span-1">
+                <div className="order-1 col-span-2 flex min-w-0 items-center gap-3 xl:order-none xl:col-span-1">
                   <span className={`restaurant-initials ${colors[colorIndex]}`}>
                     {initials}
                   </span>
@@ -269,22 +284,22 @@ export default function RestaurantList({
                     </p>
                   </div>
                 </div>
-                <span className="order-2 flex items-center gap-1.5 pl-14 text-sm text-muted-foreground lg:order-none lg:pl-0">
+                <span className="order-2 flex min-w-0 items-center gap-1.5 break-words pl-14 text-sm text-muted-foreground [overflow-wrap:anywhere] xl:order-none xl:pl-0">
                   <MapPin
-                    className="h-3.5 w-3.5 lg:hidden"
+                    className="h-3.5 w-3.5 shrink-0 xl:hidden"
                     aria-hidden="true"
                   />
                   {restaurant.city}
                 </span>
-                <div className="order-4 min-w-0 pl-14 lg:order-none lg:pl-0">
+                <div className="order-4 min-w-0 self-center pl-14 xl:order-none xl:pl-0">
                   <span className="inline-block max-w-full truncate rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
-                    {category?.name ?? "Sans catégorie"}
+                    {categoryName ?? "Sans catégorie"}
                   </span>
                 </div>
-                <div className="order-3 lg:order-none">
+                <div className="order-3 self-center justify-self-end xl:order-none xl:justify-self-start">
                   <Rating rating={restaurant.rating} />
                 </div>
-                <span className="hidden text-xs text-muted-foreground lg:block">
+                <span className="hidden text-xs text-muted-foreground xl:block">
                   {dateFormatter.format(new Date(restaurant.createdAt))}
                 </span>
                 {actions}
@@ -312,6 +327,13 @@ export default function RestaurantList({
               Réinitialiser les filtres
             </Button>
           )}
+        </div>
+      )}
+      {visible.length > limit && (
+        <div className="mt-4 text-center">
+          <Button variant="outline" onClick={() => setLimit(limit + pageSize)}>
+            Voir la suite ({limit} sur {visible.length})
+          </Button>
         </div>
       )}
       <div className="mt-4 flex items-center justify-between gap-4 text-xs text-muted-foreground">

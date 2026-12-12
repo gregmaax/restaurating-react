@@ -1,7 +1,7 @@
 import "~/styles/globals.css";
 
 import { SessionProvider } from "next-auth/react";
-import { auth } from "~/auth";
+import { currentSession } from "~/lib/auth";
 
 import { GeistSans } from "geist/font/sans";
 import { Toaster } from "~/components/ui/sonner";
@@ -18,7 +18,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
+  const session = await currentSession();
 
   return (
     <SessionProvider session={session}>
