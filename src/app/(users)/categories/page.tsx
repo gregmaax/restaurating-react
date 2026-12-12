@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CoverArt } from "~/components/shared/cover";
 
 import { getSpecificUserCategories } from "~/server/queries/categories";
 import { getAllUserRestaurants } from "~/server/queries/restaurants";
@@ -24,31 +25,28 @@ export default async function CategoryPage() {
   }
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-5">
-        <div>
+      <section className="notebook-cover">
+        <div className="space-y-4">
           <h1 className="page-title">Mon carnet</h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Vos découvertes, vos envies et les tables où revenir.
-          </p>
+          <CollectionStats restaurants={restaurants} />
+          {firstCategory ? (
+            <CreateRestaurantDialog
+              categoryId={firstCategory.id}
+              categories={categories}
+            />
+          ) : (
+            <>
+              <p>
+                Pour commencer, créez une catégorie où ranger vos restaurants.
+              </p>
+              <CreateCategoryDialog className="rounded-full" />
+            </>
+          )}
         </div>
-        {firstCategory ? (
-          <CreateRestaurantDialog
-            categoryId={firstCategory.id}
-            categories={categories}
-          />
-        ) : (
-          <CreateCategoryDialog className="" />
-        )}
-      </div>
-      <CollectionStats restaurants={restaurants} />
+        <CoverArt />
+      </section>
       {categories.length > 0 && (
-        <section className="mb-4" aria-label="Mes catégories">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-medium">Mes catégories</h2>
-            <span className="text-xs text-muted-foreground">
-              {categories.length} catégorie{categories.length > 1 ? "s" : ""}
-            </span>
-          </div>
+        <nav className="mb-3 md:hidden" aria-label="Mes catégories">
           <div className="flex gap-2 overflow-x-auto p-1">
             {categories.map((category) => {
               const count = restaurantCounts.get(category.id) ?? 0;
@@ -56,7 +54,7 @@ export default async function CategoryPage() {
                 <Link
                   key={category.id}
                   href={`/categories/${category.slug}`}
-                  className="flex min-h-11 max-w-[240px] shrink-0 items-center gap-2 rounded-full border px-4 text-sm hover:border-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="relative flex min-h-11 max-w-[240px] shrink-0 items-center gap-2 rounded-full border px-4 text-sm hover:border-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <span className="truncate">{category.name}</span>
                   <span className="text-xs tabular-nums text-muted-foreground">
@@ -70,7 +68,7 @@ export default async function CategoryPage() {
               );
             })}
           </div>
-        </section>
+        </nav>
       )}
       <RestaurantList restaurants={restaurants} categories={categories} />
     </>
