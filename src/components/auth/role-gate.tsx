@@ -1,7 +1,7 @@
 "use client";
 
 import { useCurrentRole } from "~/hooks/use-current-role";
-import { UserRole } from "~/interfaces/user-role";
+import { type UserRole } from "~/interfaces/user-role";
 import FormError from "../form-error";
 
 interface RoleGateProps {

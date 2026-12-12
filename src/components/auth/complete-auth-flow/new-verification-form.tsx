@@ -2,45 +2,53 @@
 
 import { useSearchParams } from "next/navigation";
 import { BeatLoader } from "react-spinners";
-import { useCallback, useEffect, useState } from "react";
+import { useRef, useEffect, useState } from "react";
 import { newVerification } from "~/actions/new-verification";
 import CardWrapper from "../card-wrapper";
 import FormSuccess from "~/components/form-success";
 import FormError from "~/components/form-error";
 
 export default function NewVerificationForm() {
-  const [error, setError] = useState<string | undefined>();
-  const [success, setSuccess] = useState<string | undefined>();
-  const searchParams = useSearchParams();
-  const token = searchParams.get("token");
-
-  const onSubmit = useCallback(() => {
-    if (success ?? error) return;
-
-    if (!token) {
-      setError("Token introuvable");
-      return;
-    }
-    newVerification(token)
-      .then((data) => {
-        console.log("then new verification");
-        console.log(token);
-        setSuccess(data.success);
-        setError(data.error);
-      })
-      .catch(() => {
-        setError("Erreur inattendue");
-      });
-  }, [token, success, error]);
+  const token = useSearchParams().get("token");
+  const [result, setResult] = useState<{
+    token: string;
+    success?: string;
+    error?: string;
+  }>();
+  const request = useRef<{
+    token: string;
+    promise: ReturnType<typeof newVerification>;
+  } | null>(null);
 
   useEffect(() => {
-    onSubmit();
-  }, [onSubmit]);
+    if (!token) return;
+    if (request.current?.token !== token) {
+      request.current = { token, promise: newVerification(token) };
+    }
+    let active = true;
+    request.current.promise.then(
+      (data) => {
+        if (active) setResult({ token, ...data });
+      },
+      () => {
+        if (active) setResult({ token, error: "Erreur inattendue" });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [token]);
+
+  const { success, error } = !token
+    ? { error: "Token introuvable" }
+    : result?.token === token
+      ? result
+      : {};
   return (
     <CardWrapper
       headerLabel="Confirmer votre vérification"
       backButtonLabel="Retour à la page de connexion"
-      backButtonHref="/auth/login"
+      backButtonHref="/auth/signin"
     >
       <div className="flex w-full items-center justify-center">
         {!success && !error && <BeatLoader />}

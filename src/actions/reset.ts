@@ -1,6 +1,6 @@
 "use server";
 
-import { z } from "zod";
+import { type z } from "zod";
 import { ResetSchema } from "~/schemas";
 import { getUserByEmail } from "~/server/queries/users";
 import { sendPasswordResetEmail } from "~/lib/mail";

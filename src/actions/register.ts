@@ -1,6 +1,6 @@
 "use server";
 
-import { z } from "zod";
+import { type z } from "zod";
 import bcrypt from "bcryptjs";
 import { db } from "~/server/db";
 

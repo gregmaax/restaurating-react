@@ -1,4 +1,4 @@
-import { ExtendedUser } from "~/next-auth";
+import { type ExtendedUser } from "~/next-auth";
 import { Card, CardContent, CardHeader } from "./ui/card";
 
 interface UserInfoProps {
