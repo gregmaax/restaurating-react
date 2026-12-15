@@ -8,16 +8,6 @@ export default defineConfig({
         find: "~",
         replacement: fileURLToPath(new URL("./src", import.meta.url)),
       },
-      // Next's server renderer supplies React with cache(); the installed React 18 does not.
-      {
-        find: /^react$/,
-        replacement: fileURLToPath(
-          new URL(
-            "./node_modules/next/dist/compiled/react/index.js",
-            import.meta.url,
-          ),
-        ),
-      },
     ],
   },
   test: {

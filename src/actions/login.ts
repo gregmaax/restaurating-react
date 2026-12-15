@@ -1,7 +1,7 @@
 "use server";
 
 import { AuthError } from "next-auth";
-import { z } from "zod";
+import { type z } from "zod";
 import { signIn } from "~/auth";
 import { sendVerificationEmail } from "~/lib/mail";
 import { generateVerificationToken } from "~/lib/token";

@@ -1,11 +1,11 @@
-import NextAuth, { Session } from "next-auth";
+import NextAuth, { type Session } from "next-auth";
 import {
   apiAuthPrefix,
   authRoutes,
   publicRoutes,
   DEFAULT_LOGIN_REDIRECT,
 } from "~/routes";
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import authConfig from "~/auth.config";
 
 const { auth } = NextAuth(authConfig);
@@ -44,13 +44,9 @@ export default auth(
     }
 
     return NextResponse.next();
-
-    // console.log("ROUTE: ", req.nextUrl.pathname);
-    // console.log("Logged in: ", isLoggedIn);
   },
 );
 
 export const config = {
-  runtime: "nodejs",
   matcher: ["/((?!.*\\..*|_next).*)", "/", "/(api|trpc)(.*)"],
 };

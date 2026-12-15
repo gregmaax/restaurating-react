@@ -3,7 +3,7 @@
 import { useForm } from "react-hook-form";
 import CardWrapper from "~/components/auth/card-wrapper";
 import { NewPasswordSchema } from "~/schemas";
-import * as z from "zod";
+import type * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Form,

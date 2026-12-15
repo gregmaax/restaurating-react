@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -58,6 +58,8 @@ export default function RestaurantForm({
       categoryId: restaurant?.categoryId ?? categoryId,
     },
   });
+
+  const rating = useWatch({ control: form.control, name: "rating" });
 
   //passing prop up to close the dialog
   function sendSubmitSuccessUp() {
@@ -233,7 +235,7 @@ export default function RestaurantForm({
               </FormItem>
             )}
           />
-          {form.watch("rating") != null && (
+          {rating != null && (
             <button
               type="button"
               disabled={isPending}

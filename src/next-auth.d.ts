@@ -1,5 +1,4 @@
-import { DefaultSession } from "next-auth";
-import { UserRole } from "./interfaces/user-role";
+import { type DefaultSession } from "next-auth";
 
 export type ExtendedUser = DefaultSession["user"] & {
   role: "ADMIN" | "USER";

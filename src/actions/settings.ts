@@ -1,10 +1,10 @@
 "use server";
 
-import * as z from "zod";
+import type * as z from "zod";
 
 import { db } from "~/server/db";
 import bcrypt from "bcryptjs";
-import { SettingsSchema } from "~/schemas";
+import { type SettingsSchema } from "~/schemas";
 import { getUserByEmail, getUserById } from "~/server/queries/users";
 import { currentUser } from "~/lib/auth";
 import { users } from "~/server/db/schema";

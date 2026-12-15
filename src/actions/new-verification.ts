@@ -7,9 +7,7 @@ import { getUserByEmail } from "~/server/queries/users";
 import { getVerificationTokenByToken } from "~/server/queries/verification-token";
 
 export async function newVerification(token: string) {
-  console.log("Enter New Verification function");
   const existingToken = await getVerificationTokenByToken(token);
-  console.log(existingToken);
 
   if (!existingToken) {
     return { error: "Le token n'existe pas" };
@@ -23,14 +21,14 @@ export async function newVerification(token: string) {
 
   const existingUser = await getUserByEmail(existingToken.email);
 
-  if (!existingToken) {
+  if (!existingUser) {
     return { error: "Cet email n'existe pas" };
   }
 
   await db
     .update(users)
     .set({ emailVerified: new Date(), email: existingToken.email })
-    .where(eq(users.id, existingUser?.id!));
+    .where(eq(users.id, existingUser.id));
 
   await db
     .delete(verification_tokens)
