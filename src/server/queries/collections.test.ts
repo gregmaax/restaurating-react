@@ -41,6 +41,7 @@ describe("Authenticated collection queries", () => {
       userId,
       values: {
         name: "Mon bistrot",
+        rating: 8.7,
         city: "Paris",
         categoryId: owned.category.id,
       },
@@ -65,8 +66,8 @@ describe("Authenticated collection queries", () => {
     expect(await getSpecificUserCategories()).toMatchObject([
       { id: owned.category.id, slug: renamed.category.slug },
     ]);
-    expect((await getAllUserRestaurants()).map((item) => item.id)).toEqual([
-      restaurant.restaurant.id,
+    expect(await getAllUserRestaurants()).toMatchObject([
+      { id: restaurant.restaurant.id, rating: 8.7 },
     ]);
   });
 });

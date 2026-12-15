@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { normalizeSearch } from "../collection/restaurant-view";
-import { MapPin, Star } from "lucide-react";
+import { formatRating } from "~/lib/rating";
+import { MapPin } from "lucide-react";
 import type { Category, Restaurant } from "~/server/db/schema";
 import DeleteRestaurantDialog from "./delete-restaurant-dialog";
 import { UpdateRestaurantDialog } from "./update-restaurant-dialog";
@@ -76,23 +77,10 @@ export function RestaurantEntry({
             À noter
           </span>
         ) : (
-          <>
-            <span className="sr-only">
-              {rating} étoile{rating > 1 && "s"} sur 5
-            </span>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <Star
-                key={n}
-                size={16}
-                aria-hidden="true"
-                className={
-                  n <= rating
-                    ? "fill-[#ffcd26] text-[#915200]"
-                    : "text-[#abb2c5]"
-                }
-              />
-            ))}
-          </>
+          <span className="whitespace-nowrap rounded-full bg-secondary px-2.5 py-1 text-sm font-bold tabular-nums text-primary">
+            {formatRating(rating)}
+            <span className="text-xs font-medium"> / 10</span>
+          </span>
         )}
       </div>
       <time dateTime={createdAt.toISOString()}>

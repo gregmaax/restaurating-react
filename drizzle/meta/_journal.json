@@ -15,6 +15,13 @@
       "when": 1786403083827,
       "tag": "0001_category_lifecycle_expand",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797296149513,
+      "tag": "0002_decimal_ratings",
+      "breakpoints": true
     }
   ]
 }

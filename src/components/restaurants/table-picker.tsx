@@ -1,4 +1,5 @@
 "use client";
+import { formatRating } from "~/lib/rating";
 
 import { useState } from "react";
 import { Dices, MapPin } from "lucide-react";
@@ -51,7 +52,9 @@ export function TablePicker({ results }: { results: Restaurant[] }) {
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
               {picked.city} ·{" "}
-              {picked.rating == null ? "À noter" : picked.rating + " / 5"}
+              {picked.rating == null
+                ? "À noter"
+                : formatRating(picked.rating) + " / 10"}
             </p>
             {picked.description && (
               <p className="whitespace-pre-line text-sm">
