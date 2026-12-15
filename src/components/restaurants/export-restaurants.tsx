@@ -8,11 +8,9 @@ import type { Restaurant } from "~/server/db/schema";
 export function ExportRestaurants({
   results,
   categoryById,
-  preview,
 }: {
   results: Restaurant[];
   categoryById: ReadonlyMap<string, { name: string }>;
-  preview: boolean;
 }) {
   function download() {
     const file = new Blob([restaurantCsv(results, categoryById)], {
@@ -20,9 +18,7 @@ export function ExportRestaurants({
     });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(file);
-    link.download = preview
-      ? "exemple-restaurating.csv"
-      : "mes-restaurants.csv";
+    link.download = "mes-restaurants.csv";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
