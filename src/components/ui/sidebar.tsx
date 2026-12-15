@@ -205,8 +205,8 @@ const Sidebar = React.forwardRef<
             }
             side={side}
           >
-            <SheetTitle className="sr-only">Navigation du carnet</SheetTitle>
-            <SheetDescription className="sr-only">Accédez à votre carnet et à vos catégories.</SheetDescription>
+            <SheetTitle className="sr-only">Navigation</SheetTitle>
+            <SheetDescription className="sr-only">Accédez à vos adresses et à vos catégories.</SheetDescription>
             <div className="flex h-full w-full flex-col">{children}</div>
           </SheetContent>
         </Sheet>

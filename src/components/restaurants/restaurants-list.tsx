@@ -19,11 +19,9 @@ const pageSize = 24;
 export default function RestaurantList({
   restaurants,
   categories,
-  preview = false,
 }: {
   restaurants: Restaurant[];
   categories: Category[];
-  preview?: boolean;
 }) {
   const [search, setSearch] = useState("");
   const [city, setCity] = useState("");
@@ -54,7 +52,7 @@ export default function RestaurantList({
     setTab("all");
   };
   return (
-    <section aria-label="Votre carnet de restaurants">
+    <section aria-label="Vos restaurants">
       <div
         className="flex justify-between gap-2 border-b sm:justify-start sm:gap-7"
         role="group"
@@ -166,11 +164,7 @@ export default function RestaurantList({
         </p>
         <div className="ml-auto flex items-center">
           {visible.length > 0 && (
-            <ExportRestaurants
-              results={visible}
-              categoryById={categoryById}
-              preview={preview}
-            />
+            <ExportRestaurants results={visible} categoryById={categoryById} />
           )}
           {visible.length > 1 && <TablePicker results={visible} />}
         </div>
@@ -183,7 +177,6 @@ export default function RestaurantList({
               restaurant={restaurant}
               categories={categories}
               category={categoryById.get(restaurant.categoryId)}
-              preview={preview}
             />
           ))}
         </div>

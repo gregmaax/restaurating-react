@@ -1,6 +1,6 @@
 export const metadata = {
   title: "Restaurating",
-  description: "Votre carnet personnel de restaurants.",
+  description: "Vos restaurants, vos notes et vos souvenirs.",
   icons: [{ rel: "icon", url: "/favicon.svg" }],
 };
 

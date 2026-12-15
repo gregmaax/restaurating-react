@@ -3,7 +3,7 @@ import CardWrapper from "./card-wrapper";
 export default function SignIn() {
   return (
     <CardWrapper
-      headerLabel="Votre carnet vous attend"
+      headerLabel="Retrouvez vos adresses"
       backButtonHref="/"
       backButtonLabel="Retour à l'accueil"
       showSocial

@@ -30,7 +30,7 @@ export function AppHeader() {
                 : "text-muted-foreground hover:text-primary"
             }
           >
-            Mon carnet
+            Mes adresses
           </Link>
           {pathname !== "/categories" && pathname !== "/" && (
             <>
@@ -45,7 +45,7 @@ export function AppHeader() {
       </div>
       <span className="hidden items-center gap-2 text-xs text-muted-foreground md:flex">
         <LockKeyhole className="h-4 w-4" aria-hidden="true" />
-        Carnet privé
+        Espace privé
       </span>
     </header>
   );
