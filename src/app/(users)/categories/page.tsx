@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { CoverArt } from "~/components/shared/cover";
 
 import { getSpecificUserCategories } from "~/server/queries/categories";
 import { getAllUserRestaurants } from "~/server/queries/restaurants";
@@ -27,7 +26,7 @@ export default async function CategoryPage() {
     <>
       <section className="notebook-cover">
         <div className="space-y-4">
-          <h1 className="page-title">Mon carnet</h1>
+          <h1 className="page-title">Mes adresses</h1>
           <CollectionStats restaurants={restaurants} />
           {firstCategory ? (
             <CreateRestaurantDialog
@@ -43,7 +42,11 @@ export default async function CategoryPage() {
             </>
           )}
         </div>
-        <CoverArt />
+        <div className="table-setting" aria-hidden="true">
+          <span className="motif" />
+          <span className="motif" />
+          <span className="motif" />
+        </div>
       </section>
       {categories.length > 0 && (
         <nav className="mb-3 md:hidden" aria-label="Mes catégories">

@@ -13,12 +13,12 @@ const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
 });
 
-// The six decorative motifs occupy two rows in menu.webp.
+// The six decorative motifs occupy two rows in assiettes.webp.
 const motifs = [
-  /\b(trattoria|pasta|pates|spaghetti|osteria)\b/,
-  /\b(cafe|croissant|brunch|coffee)\b/,
+  /\b(tomate|pizza|trattoria|pasta|pates|spaghetti|osteria)\b/,
+  /\b(citron|cafe|croissant|brunch|coffee)\b/,
   /\b(bistrot|bistro|cave|vin|vins|bar)\b/,
-  /\b(bao|dim sum|gyozas?|dumplings?)\b/,
+  /\b(homard|crabe|langouste|crustaces)\b/,
   /\b(gateau|patisserie|tarte|dessert)\b/,
   /\b(maree|poisson|huitres|fruits de mer)\b/,
 ];
@@ -35,12 +35,10 @@ export function RestaurantEntry({
   restaurant,
   categories,
   category,
-  preview,
 }: {
   restaurant: Restaurant;
   categories: Category[];
   category: Category | undefined;
-  preview: boolean;
 }) {
   const { id, name, city, rating, description, createdAt } = restaurant;
   return (
@@ -58,7 +56,7 @@ export function RestaurantEntry({
       <p className="entry-note">
         {description?.trim() ? description : "Aucun souvenir ajouté"}
       </p>
-      {!preview && category ? (
+      {category ? (
         <Link
           prefetch={false}
           href={`/categories/${category.slug}`}
@@ -67,9 +65,7 @@ export function RestaurantEntry({
           {category.name}
         </Link>
       ) : (
-        <span className="entry-category">
-          {category?.name ?? "Sans catégorie"}
-        </span>
+        <span className="entry-category">Sans catégorie</span>
       )}
       <div className="entry-rating">
         {rating == null ? (
@@ -86,15 +82,13 @@ export function RestaurantEntry({
       <time dateTime={createdAt.toISOString()}>
         {dateFormatter.format(createdAt)}
       </time>
-      {!preview && (
-        <div className="entry-actions">
-          <UpdateRestaurantDialog
-            restaurant={restaurant}
-            categories={categories}
-          />
-          <DeleteRestaurantDialog restaurantId={id} restaurantName={name} />
-        </div>
-      )}
+      <div className="entry-actions">
+        <UpdateRestaurantDialog
+          restaurant={restaurant}
+          categories={categories}
+        />
+        <DeleteRestaurantDialog restaurantId={id} restaurantName={name} />
+      </div>
     </article>
   );
 }

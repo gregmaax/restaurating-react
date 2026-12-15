@@ -19,7 +19,7 @@ export function CreateRestaurantDialog({
       open={open}
       onOpenChange={setOpen}
       title="Ajouter un restaurant"
-      description="Une table à essayer ou un repas à retenir ? Ajoutez-la à votre carnet."
+      description="Une adresse à essayer ? Vous pourrez la noter après votre visite."
       trigger={
         <Button className="rounded-full px-5">
           <Plus />

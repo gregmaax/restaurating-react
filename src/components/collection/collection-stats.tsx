@@ -12,7 +12,7 @@ export function CollectionStats({
   return (
     <ul
       className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground sm:text-sm"
-      aria-label="Résumé du carnet"
+      aria-label="Résumé de vos adresses"
     >
       <li>
         <b>{total}</b> restaurant{total > 1 && "s"}
