@@ -7,6 +7,7 @@ import {
   check,
   index,
   integer,
+  numeric,
   pgEnum,
   pgTableCreator,
   primaryKey,
@@ -99,7 +100,7 @@ export const restaurants = createTable(
     city: varchar("city", { length: 45 }).notNull(),
     name: varchar("name", { length: 30 }).notNull(),
     description: varchar("description", { length: 256 }),
-    rating: integer("rating"),
+    rating: numeric("rating", { precision: 3, scale: 1, mode: "number" }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
@@ -110,12 +111,12 @@ export const restaurants = createTable(
     // Kept during the expand phase; ownership is derived from Category.
     userId: varchar("userId", { length: 256 }).notNull(),
   },
-  (restaurant) => {
-    // Table-level check constraint for rating between 1 and 5
-    return {
-      ratingCheck: sql`CHECK (${restaurant.rating} IS NULL OR (${restaurant.rating} >= 1 AND ${restaurant.rating} <= 5))`,
-    };
-  },
+  (restaurant) => [
+    check(
+      "restaurant_rating_range",
+      sql`${restaurant.rating} BETWEEN 0 AND 10`,
+    ),
+  ],
 );
 
 export type Restaurant = typeof restaurants.$inferSelect;

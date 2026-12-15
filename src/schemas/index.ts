@@ -1,3 +1,4 @@
+import { isValidRating } from "~/lib/rating";
 import { z } from "zod";
 
 export const SettingsSchema = z
@@ -90,6 +91,9 @@ export const RestaurantSchema = z.object({
     })
     .optional(),
   city: z.string().min(1, { message: "La ville est requise" }),
-  rating: z.number().int().min(1).max(5).optional(),
+  rating: z
+    .number()
+    .refine(isValidRating, "Choisissez une note de 0 à 10 par pas de 0,1.")
+    .optional(),
   categoryId: z.string(),
 });

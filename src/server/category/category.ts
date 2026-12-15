@@ -1,3 +1,4 @@
+import { isValidRating } from "~/lib/rating";
 import { randomUUID } from "node:crypto";
 import { and, count, eq } from "drizzle-orm";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
@@ -109,10 +110,7 @@ export const createCategoryModule = (database: CategoryDatabase) => {
     !values.city.trim() ||
     values.city.trim().length > 45 ||
     (values.description?.length ?? 0) > 256 ||
-    (values.rating != null &&
-      (!Number.isInteger(values.rating) ||
-        values.rating < 1 ||
-        values.rating > 5));
+    (values.rating != null && !isValidRating(values.rating));
 
   return {
     async createCategory(input: {
