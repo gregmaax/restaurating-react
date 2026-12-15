@@ -1,5 +1,6 @@
 "use client";
 
+import { ExportRestaurants } from "./export-restaurants";
 import { TablePicker } from "./table-picker";
 import { useMemo, useState } from "react";
 import { LayoutGrid, List, Search, Utensils, X } from "lucide-react";
@@ -158,12 +159,21 @@ export default function RestaurantList({
           </Button>
         </div>
       </div>
-      <div className="mb-3 flex min-h-9 items-center justify-between gap-2">
+      <div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-1">
         <p role="status" className="text-sm text-muted-foreground">
           {visible.length} restaurant{visible.length > 1 ? "s" : ""}
           {filtered ? ` sur ${restaurants.length}` : ""}
         </p>
-        {visible.length > 1 && <TablePicker results={visible} />}
+        <div className="ml-auto flex items-center">
+          {visible.length > 0 && (
+            <ExportRestaurants
+              results={visible}
+              categoryById={categoryById}
+              preview={preview}
+            />
+          )}
+          {visible.length > 1 && <TablePicker results={visible} />}
+        </div>
       </div>
       {visible.length ? (
         <div className={view === "grid" ? "entries" : "entries compact"}>
