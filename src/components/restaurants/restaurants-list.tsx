@@ -1,5 +1,7 @@
 "use client";
 
+import { ExportRestaurants } from "./export-restaurants";
+import { TablePicker } from "./table-picker";
 import { useMemo, useState } from "react";
 import { LayoutGrid, List, Search, Utensils, X } from "lucide-react";
 import { Button } from "~/components/ui/button";
@@ -157,6 +159,22 @@ export default function RestaurantList({
           </Button>
         </div>
       </div>
+      <div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-1">
+        <p role="status" className="text-sm text-muted-foreground">
+          {visible.length} restaurant{visible.length > 1 ? "s" : ""}
+          {filtered ? ` sur ${restaurants.length}` : ""}
+        </p>
+        <div className="ml-auto flex items-center">
+          {visible.length > 0 && (
+            <ExportRestaurants
+              results={visible}
+              categoryById={categoryById}
+              preview={preview}
+            />
+          )}
+          {visible.length > 1 && <TablePicker results={visible} />}
+        </div>
+      </div>
       {visible.length ? (
         <div className={view === "grid" ? "entries" : "entries compact"}>
           {visible.slice(0, limit).map((restaurant) => (
@@ -198,17 +216,6 @@ export default function RestaurantList({
           </Button>
         </div>
       )}
-      <div className="mt-4 flex items-center justify-between gap-4 text-xs text-muted-foreground">
-        <p role="status" aria-live="polite">
-          {visible.length} restaurant{visible.length > 1 ? "s" : ""}
-          {filtered ? ` sur ${restaurants.length}` : " dans ce carnet"}
-        </p>
-        <p className="hidden sm:block">
-          {preview
-            ? "Restaurants d'exemple"
-            : "Vos bonnes adresses, pour vous."}
-        </p>
-      </div>
     </section>
   );
 }
