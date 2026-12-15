@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -15,8 +15,7 @@ import {
   FormLabel,
   FormMessage,
 } from "~/components/ui/form";
-import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
-import { Star } from "lucide-react";
+import { formatRating } from "~/lib/rating";
 import { Textarea } from "../ui/textarea";
 import { RestaurantSchema } from "~/schemas";
 import {
@@ -58,8 +57,6 @@ export default function RestaurantForm({
       categoryId: restaurant?.categoryId ?? categoryId,
     },
   });
-
-  const rating = useWatch({ control: form.control, name: "rating" });
 
   //passing prop up to close the dialog
   function sendSubmitSuccessUp() {
@@ -187,66 +184,67 @@ export default function RestaurantForm({
             name="rating"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  Votre note{" "}
-                  <span className="font-normal text-muted-foreground">
-                    facultative
+                <div className="flex items-center justify-between">
+                  <FormLabel>
+                    Votre note{" "}
+                    <span className="font-normal text-muted-foreground">
+                      (facultative)
+                    </span>
+                  </FormLabel>
+                  <span className="font-bold tabular-nums text-primary">
+                    {field.value == null
+                      ? "À noter"
+                      : `${formatRating(field.value)} / 10`}
                   </span>
-                </FormLabel>
+                </div>
                 <FormControl>
-                  <RadioGroup
-                    onValueChange={(value) =>
-                      field.onChange(parseInt(value, 10))
+                  <input
+                    {...field}
+                    type="range"
+                    min={0}
+                    max={10}
+                    step={0.1}
+                    value={field.value ?? 5}
+                    aria-valuetext={
+                      field.value == null
+                        ? "Sans note"
+                        : `${formatRating(field.value)} sur 10`
                     }
-                    value={field.value?.toString() ?? ""}
-                    className="flex gap-1 sm:gap-2"
-                    aria-label="Votre note sur 5"
+                    onChange={(event) =>
+                      field.onChange(event.currentTarget.valueAsNumber)
+                    }
+                    onClick={(event) => {
+                      // Clicking the initial midpoint doesn't fire a change event.
+                      if (field.value == null)
+                        field.onChange(event.currentTarget.valueAsNumber);
+                    }}
                     disabled={isPending}
-                  >
-                    {[1, 2, 3, 4, 5].map((rating) => (
-                      <FormItem key={rating}>
-                        <FormControl>
-                          <RadioGroupItem
-                            value={rating.toString()}
-                            className="peer sr-only"
-                            aria-label={`${rating} étoile${rating > 1 ? "s" : ""} sur 5`}
-                            id={`rating-${rating}`}
-                          />
-                        </FormControl>
-                        <FormLabel
-                          htmlFor={`rating-${rating}`}
-                          className={`flex h-12 w-11 items-center justify-center gap-1 rounded-lg border peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 sm:w-12 ${
-                            field.value === rating
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-input bg-background hover:bg-muted/80"
-                          } cursor-pointer transition-colors`}
-                        >
-                          <Star className="h-3.5 w-3.5" aria-hidden="true" />
-                          {rating}
-                        </FormLabel>
-                      </FormItem>
-                    ))}
-                  </RadioGroup>
+                    className="block w-full cursor-pointer accent-primary focus-visible:ring-2 focus-visible:ring-primary"
+                  />
                 </FormControl>
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>0</span>
+                  {field.value != null && (
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      className="underline underline-offset-4"
+                      onClick={() =>
+                        form.setValue("rating", undefined, {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        })
+                      }
+                    >
+                      Retirer la note
+                    </button>
+                  )}
+                  <span>10</span>
+                </div>
                 <FormMessage />
               </FormItem>
             )}
           />
-          {rating != null && (
-            <button
-              type="button"
-              disabled={isPending}
-              className="text-xs text-muted-foreground underline underline-offset-4"
-              onClick={() =>
-                form.setValue("rating", undefined, {
-                  shouldDirty: true,
-                  shouldValidate: true,
-                })
-              }
-            >
-              Retirer la note
-            </button>
-          )}
           <FormError message={error} />
           <Button type="submit" disabled={isPending} variant="custom_primary">
             {isPending

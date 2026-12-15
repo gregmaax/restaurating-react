@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { favoriteThreshold } from "~/lib/rating";
 import type { Restaurant } from "~/server/db/schema";
 import { restaurantStats } from "./restaurant-view";
 
@@ -20,18 +20,13 @@ export function CollectionStats({
       <li>
         <b>{cities}</b> ville{cities > 1 && "s"}
       </li>
-      <li title="Restaurants notés 4 ou 5 étoiles">
+      <li title={`Restaurants notés au moins ${favoriteThreshold}/10`}>
         <b>{favorites}</b> bonne{favorites > 1 && "s"} table
         {favorites > 1 && "s"}
       </li>
       {average && (
         <li className="inline-flex items-center gap-1">
-          <Star
-            aria-hidden="true"
-            size={15}
-            className="fill-[#ffcd26] text-[#915200]"
-          />
-          <b>{average}</b> de moyenne
+          <b>{average}/10</b> de moyenne
         </li>
       )}
     </ul>

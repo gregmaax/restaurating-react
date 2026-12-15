@@ -1,3 +1,4 @@
+import { formatRating } from "~/lib/rating";
 import type { Restaurant } from "~/server/db/schema";
 
 function cell(value: string) {
@@ -16,7 +17,7 @@ export function restaurantCsv(
     restaurant.name,
     restaurant.city,
     categoryById.get(restaurant.categoryId)?.name ?? "Sans catégorie",
-    restaurant.rating?.toString() ?? "",
+    restaurant.rating == null ? "" : formatRating(restaurant.rating),
     restaurant.description ?? "",
     restaurant.createdAt.toISOString(),
   ]);
@@ -24,7 +25,7 @@ export function restaurantCsv(
     "Restaurant",
     "Ville",
     "Catégorie",
-    "Note sur 5",
+    "Note sur 10",
     "Souvenir",
     "Ajouté le (UTC)",
   ]);

@@ -1,3 +1,4 @@
+import { favoriteThreshold, formatRating } from "~/lib/rating";
 import type { Restaurant } from "~/server/db/schema";
 
 export type RestaurantTab = "all" | "favorites" | "unrated";
@@ -39,7 +40,8 @@ export function selectRestaurants(
       return (
         matchesSearch &&
         (!filters.city || normalizeSearch(restaurant.city) === city) &&
-        (filters.tab !== "favorites" || (restaurant.rating ?? 0) >= 4) &&
+        (filters.tab !== "favorites" ||
+          (restaurant.rating ?? 0) >= favoriteThreshold) &&
         (filters.tab !== "unrated" || restaurant.rating == null)
       );
     })
@@ -47,7 +49,7 @@ export function selectRestaurants(
       if (filters.sort === "name") return a.name.localeCompare(b.name, "fr");
       if (filters.sort === "rating")
         return (
-          (b.rating ?? 0) - (a.rating ?? 0) ||
+          (b.rating ?? -1) - (a.rating ?? -1) ||
           a.name.localeCompare(b.name, "fr")
         );
       return b.createdAt.getTime() - a.createdAt.getTime();
@@ -58,18 +60,19 @@ export function restaurantStats(restaurants: Restaurant[]) {
   const rated = restaurants.filter((restaurant) => restaurant.rating != null);
   return {
     total: restaurants.length,
-    favorites: restaurants.filter((restaurant) => (restaurant.rating ?? 0) >= 4)
-      .length,
+    favorites: restaurants.filter(
+      (restaurant) => (restaurant.rating ?? 0) >= favoriteThreshold,
+    ).length,
     unrated: restaurants.length - rated.length,
     cities: restaurantCities(restaurants).length,
     average: rated.length
-      ? (
-          rated.reduce((sum, restaurant) => sum + restaurant.rating!, 0) /
-          rated.length
-        ).toLocaleString("fr-FR", {
-          maximumFractionDigits: 1,
-          minimumFractionDigits: 1,
-        })
+      ? formatRating(
+          rated.reduce(
+            (sum, restaurant) => sum + Math.round(restaurant.rating! * 10),
+            0,
+          ) /
+            (10 * rated.length),
+        )
       : null,
   };
 }
