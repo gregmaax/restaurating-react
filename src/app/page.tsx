@@ -16,7 +16,7 @@ export default async function HomePage() {
         <Button
           asChild
           variant="outline"
-          className="rounded-full border-primary bg-transparent px-3 text-xs text-primary sm:px-5 sm:text-sm"
+          className="border-primary bg-transparent px-3 text-xs text-primary sm:px-5 sm:text-sm"
         >
           <Link href="/auth/signin">Se connecter</Link>
         </Button>
@@ -33,7 +33,7 @@ export default async function HomePage() {
             nom du restaurant, «&nbsp;raviolis maison&nbsp;» suffit pour le
             retrouver.
           </p>
-          <Button asChild className="h-12 rounded-full px-6 text-base">
+          <Button asChild className="h-12 px-6 text-base">
             <Link href="/auth/signin">Ajouter ma première adresse</Link>
           </Button>
           <div className="privacy mt-4 flex items-center gap-1.5 text-sm max-md:justify-center">

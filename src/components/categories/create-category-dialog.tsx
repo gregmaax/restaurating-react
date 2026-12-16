@@ -6,9 +6,9 @@ import { Button } from "../ui/button";
 import { EditorPanel } from "../shared/editor-panel";
 
 export function CreateCategoryDialog({
-  className = "w-full",
+  iconOnly = false,
 }: {
-  className?: string;
+  iconOnly?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -18,9 +18,20 @@ export function CreateCategoryDialog({
       title="Nouvelle catégorie"
       description="Regroupez vos restaurants par cuisine, par occasion ou simplement selon vos envies."
       trigger={
-        <Button className={className}>
-          <Plus />
-          Nouvelle catégorie
+        <Button
+          variant={iconOnly ? "ghost" : "outline"}
+          size={iconOnly ? "icon" : "default"}
+          className={
+            iconOnly
+              ? "ml-auto text-primary hover:bg-sidebar-accent"
+              : undefined
+          }
+          title={iconOnly ? "Nouvelle catégorie" : undefined}
+        >
+          <Plus aria-hidden="true" />
+          <span className={iconOnly ? "sr-only" : undefined}>
+            Nouvelle catégorie
+          </span>
         </Button>
       }
     >

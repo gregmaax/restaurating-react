@@ -7,22 +7,21 @@ export function Brand() {
         fill="none"
         aria-hidden="true"
       >
-        <path
-          d="M10 24Q22 15 24 4Q26 15 32 21M24 5Q15 0 9 5Q16 12 24 5Z"
+        <g
           stroke="currentColor"
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth="2.6"
-        />
+          strokeWidth="2.2"
+        >
+          <path d="M1.5 6v7a3 3 0 0 0 6 0V6m-3 0v26" />
+          <circle cx="21" cy="19" r="11.5" fill="white" />
+          <path d="M40 32V6q-4 3-4 14h4" fill="currentColor" />
+        </g>
         <path
-          d="M21 27a10 10 0 1 1-20 0c0-6 5-10 10-9 5-2 10 3 10 9ZM41 24a10 10 0 1 1-20 0c0-5 5-10 10-9 6-2 10 3 10 9Z"
-          fill="#ed3028"
-        />
-        <path
-          d="M6 26q0-2 3-3m17 0q0-2 3-3"
-          stroke="white"
-          strokeWidth="2.5"
-          strokeLinecap="round"
+          d="m21 11.5 2.3 4.8 5.3.7-3.9 3.7.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.9-3.7 5.3-.7Z"
+          fill="#ffda58"
+          stroke="#975e00"
+          strokeLinejoin="round"
         />
       </svg>
       restaurating
