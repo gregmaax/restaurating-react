@@ -15,9 +15,11 @@ it("prioritizes exact names, tolerates typos and preserves distinct addresses", 
   const name = `Églantine ${suffix}`;
   const addresses = ["1 rue A", "2 rue B"];
   const longerName = `${name} Bistro`;
+  const partialName = `Chez ${name}`;
   const rows = [
     ...addresses.map((street) => ({ name, street })),
     { name: longerName, street: null },
+    { name: partialName, street: null },
   ];
   await db.insert(schema.restaurantDirectory).values(
     rows.map((row) => ({
@@ -31,6 +33,10 @@ it("prioritizes exact names, tolerates typos and preserves distinct addresses", 
     expect(matches.slice(0, 2)).toEqual(
       addresses.map((street) => ({ name, street, city: "Lyon" })),
     );
+    expect(matches.slice(2, 4).map((match) => match.name)).toEqual([
+      longerName,
+      partialName,
+    ]);
     expect(await searchDirectory(db, `eglantne ${suffix}`)).toContainEqual(
       matches[0],
     );
@@ -38,6 +44,6 @@ it("prioritizes exact names, tolerates typos and preserves distinct addresses", 
   } finally {
     await db
       .delete(schema.restaurantDirectory)
-      .where(sql`name IN (${name}, ${longerName})`);
+      .where(sql`name IN (${name}, ${longerName}, ${partialName})`);
   }
 });

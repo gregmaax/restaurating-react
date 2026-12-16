@@ -103,6 +103,7 @@ export const restaurantDirectory = createTable(
     searchName: text("search_name").notNull(),
   },
   (entry) => [
+    index("restaurant_directory_prefix_idx").on(sql`${entry.searchName} COLLATE "C"`),
     index("restaurant_directory_name_idx").using(
       "gin",
       entry.searchName.op("gin_trgm_ops"),

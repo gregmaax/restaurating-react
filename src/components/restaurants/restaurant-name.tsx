@@ -1,3 +1,4 @@
+import { canSearchRestaurant } from "~/lib/restaurant-search";
 import { useEffect, useId, useState } from "react";
 import type { ControllerRenderProps } from "react-hook-form";
 import type { z } from "zod";
@@ -20,13 +21,13 @@ export function RestaurantName({ field, disabled, onCityChange }: Props) {
   const query = editing && !disabled ? field.value : "";
 
   useEffect(() => {
-    if (query.trim().length < 3 || query.length > 120) return;
+    if (!canSearchRestaurant(query)) return;
     const controller = new AbortController();
     const { signal } = controller;
     async function search() {
       try {
         const response = await fetch(
-          `/api/restaurants/suggestions?name=${encodeURIComponent(query)}`,
+          `/api/restaurants/suggestions?name=${encodeURIComponent(query.trim().toLowerCase())}`,
           { signal },
         );
         if (!response.ok) return;
