@@ -30,9 +30,7 @@ export default async function CategoryPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <CreateRestaurantDialog categories={categories} />
-          {categories.length === 0 && (
-            <CreateCategoryDialog className="rounded-full" />
-          )}
+          {categories.length === 0 && <CreateCategoryDialog />}
         </div>
       </header>
       {categories.length > 0 && (
@@ -44,7 +42,7 @@ export default async function CategoryPage() {
                 <Link
                   key={category.id}
                   href={`/categories/${category.slug}`}
-                  className="relative flex min-h-11 max-w-[240px] shrink-0 items-center gap-2 rounded-full border px-4 text-sm hover:border-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="relative flex min-h-11 max-w-[240px] shrink-0 items-center gap-2 rounded-2xl border px-4 text-sm hover:border-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <span className="truncate">{category.name}</span>
                   <span className="text-xs tabular-nums text-muted-foreground">

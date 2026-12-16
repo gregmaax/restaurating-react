@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { MapPin, ChevronUp, Bookmark, LogOut } from "lucide-react";
+import { House, ChevronUp, Bookmark, LogOut } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -52,7 +52,7 @@ export function SideMenu({
       variant="sidebar"
       collapsible="offcanvas"
     >
-      <SidebarHeader className="gap-7 px-5 pb-5 pt-7">
+      <SidebarHeader className="px-5 pb-5 pt-7">
         <Link
           href="/categories"
           aria-label="Restaurating, accueil"
@@ -60,7 +60,6 @@ export function SideMenu({
         >
           <Brand />
         </Link>
-        <CreateCategoryDialog className="w-full rounded-full border border-primary bg-transparent text-primary shadow-none hover:bg-secondary" />
       </SidebarHeader>
       <SidebarContent className="px-3">
         <SidebarGroup>
@@ -70,10 +69,10 @@ export function SideMenu({
                 <SidebarMenuButton
                   asChild
                   isActive={pathname === "/categories"}
-                  className="h-11 rounded-lg px-3 font-medium data-[active=true]:text-primary"
+                  className="h-11 rounded-2xl px-3 font-medium data-[active=true]:text-primary"
                 >
                   <Link href="/categories" onClick={() => setOpenMobile(false)}>
-                    <MapPin />
+                    <House />
                     <span>Mes adresses</span>
                   </Link>
                 </SidebarMenuButton>
@@ -82,11 +81,12 @@ export function SideMenu({
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup className="mt-3">
-          <SidebarGroupLabel className="mb-2 flex justify-between px-3 text-xs">
+          <SidebarGroupLabel className="mb-2 h-10 gap-2 pl-3 pr-0 text-xs">
             Mes catégories
             <span className="rounded bg-white px-1.5 py-0.5 tabular-nums">
               {categories.length}
             </span>
+            <CreateCategoryDialog iconOnly />
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -100,7 +100,7 @@ export function SideMenu({
                   <SidebarMenuButton
                     asChild
                     isActive={pathname === `/categories/${category.slug}`}
-                    className="h-11 rounded-lg px-3 data-[active=true]:text-primary"
+                    className="h-11 rounded-2xl px-3 data-[active=true]:text-primary"
                   >
                     <Link
                       href={`/categories/${category.slug}`}

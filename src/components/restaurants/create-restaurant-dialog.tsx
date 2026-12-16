@@ -21,7 +21,7 @@ export function CreateRestaurantDialog({
       title="Ajouter un restaurant"
       description="Une adresse à essayer ? Vous pourrez la noter après votre visite."
       trigger={
-        <Button className="rounded-full px-5">
+        <Button className="px-5">
           <Plus />
           Ajouter un restaurant
         </Button>

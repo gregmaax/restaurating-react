@@ -74,7 +74,7 @@ export function VisitEditor({
             className={
               inHistory
                 ? "w-full text-[13px]"
-                : "h-8 gap-1.5 rounded-full text-xs text-primary"
+                : "gap-1.5 text-xs text-primary"
             }
           >
             <Plus />
