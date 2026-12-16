@@ -24,11 +24,16 @@ avec nom et ville, ouverts ou de statut inconnu. La couverture est partielle et
 des doublons restent possibles. La rue sert à distinguer les suggestions.
 La sélection ne copie que le nom et la ville dans le formulaire.
 
-Pour automatiser l'import, configurez le secret GitHub Actions
-`RESTAURANT_DIRECTORY_DATABASE_URL` avec l'URL directe de la base migrée.
-Lancez **Refresh restaurant directory** une première fois depuis Actions.
-Le workflow s'exécute ensuite le 28 de chaque mois. Chaque import remplace
-l'annuaire en une transaction et conserve la version précédente en cas d'échec.
+Le workflow **Refresh restaurant directory** s'exécute le 28 de chaque mois
+à 04 h 15 UTC depuis `main`. Il réutilise la variable GitHub `NEON_PROJECT_ID`
+et le secret `NEON_API_KEY` des tests pour accéder à `restaurating_db` sur la
+branche Neon `main`. Après la migration, on peut lancer le premier import
+sans attendre depuis **Actions → Refresh restaurant directory → Run workflow**
+en choisissant la branche GitHub `main`.
+
+Chaque import remplace l'annuaire en une transaction. Il intègre les nouvelles
+adresses, actualise les fiches et retire celles qui ne figurent plus dans
+l'extrait. En cas d'échec, l'annuaire précédent reste disponible.
 
 # TODOS
 
