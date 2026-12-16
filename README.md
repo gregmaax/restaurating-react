@@ -1,44 +1,19 @@
-# Développement
+# Restaurating
 
-Le projet utilise Node.js 24, y compris sur Vercel et dans GitHub Actions.
-Avec nvm, lancez `nvm use`, puis `pnpm install`.
-Configurez `DATABASE_URL` dans `.env.local` pour votre branche Neon de développement,
-puis lancez `pnpm db:migrate` et `pnpm dev`.
+Restaurating est un carnet privé de restaurants sur le web. Vous avez oublié le nom d’une table à Lyon, mais vous vous souvenez de ses raviolis maison ? Si vous les avez mentionnés dans votre description, une recherche sur « raviolis » suffit à retrouver l’adresse.
 
-## Suggestions de restaurants
+## Mes adresses
 
-La migration crée un annuaire vide, indépendant des restaurants privés. La
-saisie manuelle fonctionne même sans import. Pour charger les suggestions après
-la migration, exportez `DATABASE_URL` vers la base cible (connexion PostgreSQL
-directe) dans le terminal. Le script Python ne lit pas les fichiers `.env`.
+Après la connexion avec Google, créez une première catégorie, par exemple « À essayer ». Ajoutez un restaurant en saisissant son nom et sa ville ou en choisissant une suggestion. Vous pouvez compléter sa fiche après le repas et la déplacer dans une autre catégorie.
 
-```sh
-python3 -m venv /tmp/restaurating-import
-/tmp/restaurating-import/bin/python -m pip install -r scripts/requirements.txt
-/tmp/restaurating-import/bin/python scripts/import-restaurants.py
-```
+- **Retrouver une table** — recherchez dans les noms, les villes et les descriptions. Filtrez par ville et triez par date d’ajout, nom ou note.
+- **Noter un repas** — donnez une note sur 10 au dixième près. « Bonnes tables » regroupe les notes de 8 à 10. « À noter » rassemble les fiches sans note.
+- **Choisir où manger** — « Au hasard » tire un restaurant parmi les résultats filtrés. Vous pouvez aussi exporter toute cette sélection en CSV.
 
-DuckDB lit la dernière version de [Overture Places](https://docs.overturemaps.org/guides/places/)
-sur S3. L'import retient les restaurants de France métropolitaine, Corse comprise,
-avec nom et ville, ouverts ou de statut inconnu. La couverture est partielle et
-des doublons restent possibles. La rue sert à distinguer les suggestions.
-La sélection ne copie que le nom et la ville dans le formulaire.
+Si vous supprimez une catégorie, vous conservez ses restaurants dans « Sans catégorie ».
 
-Le workflow **Refresh restaurant directory** s'exécute le 28 de chaque mois
-à 04 h 15 UTC depuis `main`. Il réutilise la variable GitHub `NEON_PROJECT_ID`
-et le secret `NEON_API_KEY` des tests pour accéder à `restaurating_db` sur la
-branche Neon `main`. Après la migration, on peut lancer le premier import
-sans attendre depuis **Actions → Refresh restaurant directory → Run workflow**
-en choisissant la branche GitHub `main`.
+## Contribuer
 
-Chaque import remplace l'annuaire en une transaction. Il intègre les nouvelles
-adresses, actualise les fiches et retire celles qui ne figurent plus dans
-l'extrait. En cas d'échec, l'annuaire précédent reste disponible.
+Le [guide technique](docs/guide-technique.md) explique comment lancer l’application avec Node.js 24, pnpm et Neon, trouver le code d’un parcours et tester une modification. L’import de l’annuaire est facultatif.
 
-# TODOS
-
-- [] fixer la taille des cartes de restaurants
-- [x] page de "sign-in" a modifier lors de la deconnexion
-- [] modifier le favicon "T3"
-- [] épurer l'UI
-- [] version mobile/responsive
+Le [glossaire](CONTEXT.md) définit les concepts métier. Les [décisions d’architecture](docs/adr/) expliquent les choix de conception.
