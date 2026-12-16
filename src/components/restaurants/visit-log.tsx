@@ -10,10 +10,24 @@ import type {
   RestaurantWithVisits,
   VisitEntry,
 } from "~/server/queries/restaurants";
-import { EditorPanel } from "../shared/editor-panel";
+import { RestaurantMotif } from "./restaurant-motif";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "../ui/dialog";
 import { Button } from "../ui/button";
 import FormError from "../form-error";
 import { newVisit, VisitFields } from "./visit-fields";
+
+function focusDialog(event: Event) {
+  if (event.currentTarget instanceof HTMLElement) {
+    event.preventDefault();
+    event.currentTarget.focus();
+  }
+}
 
 function dateLabel(
   date: string | null,
@@ -27,7 +41,7 @@ function dateLabel(
     : "Date inconnue";
 }
 
-function VisitEditor({
+export function VisitEditor({
   restaurant,
   visit,
   inHistory = false,
@@ -38,38 +52,61 @@ function VisitEditor({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <EditorPanel
-      open={open}
-      onOpenChange={setOpen}
-      title={visit ? "Modifier la visite" : "Nouvelle visite"}
-      description={restaurant.name}
-      trigger={
-        visit ? (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        {visit ? (
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`Modifier la visite du ${dateLabel(visit.visitedOn)}`}
+            className="-mr-2 size-8 text-muted-foreground [&_svg]:size-3.5"
+            aria-label={
+              visit.visitedOn
+                ? `Modifier la visite du ${dateLabel(visit.visitedOn)}`
+                : "Modifier la visite sans date"
+            }
           >
             <Pencil />
           </Button>
         ) : (
           <Button
-            variant={inHistory ? "default" : "link"}
+            variant={inHistory ? "default" : "custom_secondary"}
             size="sm"
-            className={inHistory ? "rounded-full" : "px-0 text-xs"}
+            className={
+              inHistory
+                ? "w-full text-[13px]"
+                : "h-8 gap-1.5 rounded-full text-xs text-primary"
+            }
           >
             <Plus />
             Ajouter une visite
           </Button>
-        )
-      }
-    >
-      <VisitForm
-        visit={visit}
-        restaurantId={restaurant.id}
-        close={() => setOpen(false)}
-      />
-    </EditorPanel>
+        )}
+      </DialogTrigger>
+      <DialogContent
+        className="max-h-[90dvh] max-w-[390px] overflow-y-auto rounded-2xl p-5 sm:rounded-2xl"
+        onOpenAutoFocus={focusDialog}
+      >
+        <div className="flex items-center gap-3 pr-6">
+          <RestaurantMotif
+            restaurant={restaurant}
+            className="size-12 shrink-0"
+          />
+          <div className="min-w-0">
+            <DialogTitle className="display-face text-xl font-bold">
+              {visit ? "Modifier la visite" : "Nouvelle visite"}
+            </DialogTitle>
+            <DialogDescription className="text-[13px] [overflow-wrap:anywhere]">
+              {restaurant.name}
+            </DialogDescription>
+          </div>
+        </div>
+        <VisitForm
+          visit={visit}
+          restaurantId={restaurant.id}
+          close={() => setOpen(false)}
+        />
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -129,7 +166,11 @@ function VisitForm({
       />
       <FormError message={error} />
       {!confirm && (
-        <Button disabled={pending} type="submit">
+        <Button
+          className="h-9 w-full text-[13px]"
+          disabled={pending}
+          type="submit"
+        >
           {pending ? "Enregistrement…" : "Enregistrer la visite"}
         </Button>
       )}
@@ -175,84 +216,101 @@ function VisitForm({
 }
 
 export function VisitLog({ restaurant }: { restaurant: RestaurantWithVisits }) {
-  const [open, setOpen] = useState(false);
   const { history, rating } = restaurant;
   const last = history[0];
   const count = `${history.length} visite${history.length > 1 ? "s" : ""}`;
+  if (!last)
+    return (
+      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <History size={14} />
+        Aucune visite
+      </span>
+    );
+  const date = last.visitedOn
+    ? dateLabel(last.visitedOn, { dateStyle: "short" })
+    : "sans date";
   return (
-    <div className="entry-visits">
-      {last && (
-        <p className="w-full text-xs text-muted-foreground">
-          {last.visitedOn
-            ? `Dernière visite le ${dateLabel(last.visitedOn)}`
-            : "Date de visite inconnue"}
-        </p>
-      )}
-      <VisitEditor restaurant={restaurant} />
-      {last && (
-        <EditorPanel
-          open={open}
-          onOpenChange={setOpen}
-          title={restaurant.name}
-          description={`${count} · ${rating == null ? "Sans note" : `Moyenne de ${formatRating(rating)} / 10`}`}
-          trigger={
-            <Button
-              variant="link"
-              size="sm"
-              className="px-0 text-xs"
-              aria-label={`Historique de ${restaurant.name}, ${count}`}
-            >
-              <History />
-              {count}
-            </Button>
-          }
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button
+          variant="link"
+          size="sm"
+          className="h-8 gap-1.5 px-0 text-xs text-[#196b58] [&_svg]:size-3.5"
+          aria-label={`Historique de ${restaurant.name}, ${count}, dernière visite ${date}`}
         >
-          <VisitEditor restaurant={restaurant} inHistory />
-          <ol>
-            {history.map((visit, index) => {
-              const month = visit.visitedOn?.slice(0, 7);
-              const showMonth =
-                index === 0 ||
-                month !== history[index - 1]?.visitedOn?.slice(0, 7);
-              return (
-                <li key={visit.id}>
-                  {showMonth && (
-                    <h3 className="display-face mt-6 text-xl font-bold first-letter:uppercase">
-                      {dateLabel(visit.visitedOn, {
-                        month: "long",
-                        year: "numeric",
-                      })}
-                    </h3>
+          <History />
+          {count} · {date}
+        </Button>
+      </DialogTrigger>
+      <DialogContent
+        className="flex max-h-[90dvh] max-w-[430px] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:rounded-2xl"
+        onOpenAutoFocus={focusDialog}
+      >
+        <div className="flex items-center gap-3 px-5 pb-3 pr-10 pt-5">
+          <RestaurantMotif
+            restaurant={restaurant}
+            className="size-12 shrink-0"
+          />
+          <div className="min-w-0">
+            <DialogTitle className="display-face line-clamp-2 text-xl font-bold [overflow-wrap:anywhere]">
+              <span className="sr-only">Historique de </span>
+              {restaurant.name}
+            </DialogTitle>
+            <DialogDescription className="mt-1 flex flex-wrap items-center gap-x-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#196b58]">
+                <History size={14} />
+                {count}
+              </span>
+              {history.length > 1 && rating != null && (
+                <span>Moyenne de {formatRating(rating)} / 10</span>
+              )}
+            </DialogDescription>
+          </div>
+        </div>
+        <ol className="min-h-0 overflow-y-auto overscroll-contain px-5 py-1">
+          {history.map((visit) => (
+            <li
+              key={visit.id}
+              className="relative pb-3 pl-5 after:absolute after:bottom-[-1rem] after:left-1 after:top-4 after:w-px after:bg-emerald-100 last:pb-0 last:after:hidden"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute left-0 top-3 z-10 size-[9px] rounded-full bg-[#196b58] ring-4 ring-white"
+              />
+              <div className="flex items-center gap-2">
+                <span className="mr-auto text-[13px] font-semibold">
+                  {visit.visitedOn ? (
+                    <time dateTime={visit.visitedOn}>
+                      {dateLabel(visit.visitedOn, { dateStyle: "long" })}
+                    </time>
+                  ) : (
+                    "Visite sans date"
                   )}
-                  <div className="border-b border-dashed py-3">
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className="mr-auto">
-                        {visit.visitedOn
-                          ? dateLabel(visit.visitedOn, {
-                              day: "numeric",
-                              month: "long",
-                            })
-                          : "Visite sans date"}
-                      </span>
-                      <span className="font-bold tabular-nums text-primary">
-                        {visit.rating == null
-                          ? "Sans note"
-                          : `${formatRating(visit.rating)} / 10`}
-                      </span>
-                      <VisitEditor restaurant={restaurant} visit={visit} />
-                    </div>
-                    {visit.comment && (
-                      <p className="whitespace-pre-line text-sm leading-relaxed [overflow-wrap:anywhere]">
-                        {visit.comment}
-                      </p>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </EditorPanel>
-      )}
-    </div>
+                </span>
+                {visit.rating == null ? (
+                  <span className="whitespace-nowrap text-xs text-muted-foreground">
+                    Sans note
+                  </span>
+                ) : (
+                  <span className="whitespace-nowrap rounded-full bg-secondary px-2 py-1 text-xs font-bold tabular-nums text-primary">
+                    {formatRating(visit.rating)}{" "}
+                    <span className="font-medium">/ 10</span>
+                  </span>
+                )}
+                <VisitEditor restaurant={restaurant} visit={visit} />
+              </div>
+              {visit.comment && (
+                <p className="whitespace-pre-line pr-4 text-[13px] leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+                  {visit.comment}
+                </p>
+              )}
+            </li>
+          ))}
+        </ol>
+        <div className="p-5 pt-4">
+          <VisitEditor restaurant={restaurant} inHistory />
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
