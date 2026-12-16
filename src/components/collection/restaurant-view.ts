@@ -24,13 +24,12 @@ export function selectRestaurants<T extends Restaurant>(
   filters: {
     search: string;
     city: string;
-    tab: RestaurantTab;
     sort: RestaurantSort;
   },
 ) {
   const query = normalizeSearch(filters.search);
   const city = normalizeSearch(filters.city);
-  return restaurants
+  const all = restaurants
     .filter((restaurant) => {
       const matchesSearch =
         !query ||
@@ -39,10 +38,7 @@ export function selectRestaurants<T extends Restaurant>(
         ).includes(query);
       return (
         matchesSearch &&
-        (!filters.city || normalizeSearch(restaurant.city) === city) &&
-        (filters.tab !== "favorites" ||
-          (restaurant.rating ?? 0) >= favoriteThreshold) &&
-        (filters.tab !== "unrated" || restaurant.rating == null)
+        (!filters.city || normalizeSearch(restaurant.city) === city)
       );
     })
     .sort((a, b) => {
@@ -54,15 +50,22 @@ export function selectRestaurants<T extends Restaurant>(
         );
       return b.createdAt.getTime() - a.createdAt.getTime();
     });
+  return {
+    all,
+    favorites: all.filter(isFavorite),
+    unrated: all.filter((restaurant) => restaurant.rating == null),
+  };
+}
+
+function isFavorite(restaurant: Restaurant) {
+  return (restaurant.rating ?? 0) >= favoriteThreshold;
 }
 
 export function restaurantStats(restaurants: Restaurant[]) {
   const rated = restaurants.filter((restaurant) => restaurant.rating != null);
   return {
     total: restaurants.length,
-    favorites: restaurants.filter(
-      (restaurant) => (restaurant.rating ?? 0) >= favoriteThreshold,
-    ).length,
+    favorites: restaurants.filter(isFavorite).length,
     unrated: restaurants.length - rated.length,
     cities: restaurantCities(restaurants).length,
     average: rated.length

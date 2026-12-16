@@ -37,7 +37,6 @@ const restaurants = [
 const filters = {
   search: "",
   city: "",
-  tab: "all" as const,
   sort: "recent" as const,
 };
 
@@ -48,23 +47,19 @@ describe("Restaurant collection", () => {
         ...filters,
         search: "  SESAME ",
         city: "Lyon",
-        tab: "favorites",
-      }).map((item) => item.id),
+      }).favorites.map((item) => item.id),
     ).toEqual(["cafe"]);
     expect(
       selectRestaurants(restaurants, {
         ...filters,
         search: "dejeuner",
         city: "Paris",
-      }),
+      }).all,
     ).toEqual([]);
-    expect(
-      selectRestaurants(restaurants, {
-        ...filters,
-        city: "Lyon",
-        tab: "unrated",
-      }).map((item) => item.id),
-    ).toEqual(["alba"]);
+    const lyon = selectRestaurants(restaurants, { ...filters, city: "Lyon" });
+    expect(lyon.all).toHaveLength(2);
+    expect(lyon.favorites.map((item) => item.id)).toEqual(["cafe"]);
+    expect(lyon.unrated.map((item) => item.id)).toEqual(["alba"]);
   });
 
   it("groups spelling variants in the city menu, statistics and results", () => {
@@ -76,7 +71,7 @@ describe("Restaurant collection", () => {
     expect(restaurantCities(source)).toEqual(["Lyon", "Orléans"]);
     expect(restaurantStats(source).cities).toBe(2);
     expect(
-      selectRestaurants(source, { ...filters, city: "Orléans" }).map(
+      selectRestaurants(source, { ...filters, city: "Orléans" }).all.map(
         (r) => r.id,
       ),
     ).toEqual(["a", "b"]);
@@ -85,13 +80,13 @@ describe("Restaurant collection", () => {
   it("sorts notes with unrated restaurants last without changing the source", () => {
     const sourceOrder = restaurants.map((item) => item.id);
     expect(
-      selectRestaurants(restaurants, { ...filters, sort: "rating" }).map(
+      selectRestaurants(restaurants, { ...filters, sort: "rating" }).all.map(
         (item) => item.id,
       ),
     ).toEqual(["cafe", "bistrot", "alba"]);
-    expect(selectRestaurants(restaurants, filters)[0]?.id).toBe("bistrot");
+    expect(selectRestaurants(restaurants, filters).all[0]?.id).toBe("bistrot");
     expect(
-      selectRestaurants(restaurants, { ...filters, sort: "name" }).map(
+      selectRestaurants(restaurants, { ...filters, sort: "name" }).all.map(
         (item) => item.id,
       ),
     ).toEqual(["alba", "bistrot", "cafe"]);
@@ -109,7 +104,7 @@ describe("Restaurant collection", () => {
       unrated: 1,
     });
     expect(
-      selectRestaurants(source, { ...filters, sort: "rating" }).map(
+      selectRestaurants(source, { ...filters, sort: "rating" }).all.map(
         (r) => r.id,
       ),
     ).toEqual(["b", "z", "a"]);
