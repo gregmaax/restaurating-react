@@ -34,7 +34,7 @@ export const createRestaurant = async (
   if (!result.ok) return { error: restaurantFailureMessage(result.reason) };
 
   const redirectTo = `/categories/${result.restaurant.category.slug}`;
-  revalidatePath(redirectTo);
+  revalidatePath("/categories", "layout");
   return {
     success: "Votre restaurant a bien été ajouté !",
     redirectTo,

@@ -95,5 +95,5 @@ export const RestaurantSchema = z.object({
     .number()
     .refine(isValidRating, "Choisissez une note de 0 à 10 par pas de 0,1.")
     .optional(),
-  categoryId: z.string(),
+  categoryId: z.string().optional(),
 });

@@ -14,7 +14,6 @@ export default async function CategoryPage() {
     getSpecificUserCategories(),
     getAllUserRestaurants(),
   ]);
-  const firstCategory = categories[0];
   const restaurantCounts = new Map<string, number>();
   for (const restaurant of restaurants) {
     restaurantCounts.set(
@@ -28,19 +27,12 @@ export default async function CategoryPage() {
         <div className="space-y-4">
           <h1 className="page-title">Mes adresses</h1>
           <CollectionStats restaurants={restaurants} />
-          {firstCategory ? (
-            <CreateRestaurantDialog
-              categoryId={firstCategory.id}
-              categories={categories}
-            />
-          ) : (
-            <>
-              <p>
-                Pour commencer, créez une catégorie où ranger vos restaurants.
-              </p>
+          <div className="flex flex-wrap gap-2">
+            <CreateRestaurantDialog categories={categories} />
+            {categories.length === 0 && (
               <CreateCategoryDialog className="rounded-full" />
-            </>
-          )}
+            )}
+          </div>
         </div>
         <div className="table-setting" aria-hidden="true">
           <span className="motif" />

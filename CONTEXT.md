@@ -17,5 +17,5 @@ A venue whose User ownership is derived from its Category. It belongs to exactly
 _Avoid_: Place, establishment
 
 **Unassigned Category**:
-A Category created lazily for one User when Restaurants need a destination during Category deletion. Each User has at most one; it is displayed as `Sans catégorie`, and its Restaurants may move in or out, but it cannot be renamed or deleted.
+A Category created lazily for one User when a Restaurant is added without a Category choice or a non-empty Category is deleted. Each User has at most one; it is displayed as `Sans catégorie`, and its Restaurants may move in or out, but it cannot be renamed or deleted.
 _Avoid_: Uncategorized, orphaned Restaurants

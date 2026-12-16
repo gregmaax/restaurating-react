@@ -20,6 +20,57 @@ vi.mock("~/server/db", async () => {
 const categoryModule = createCategoryModule(db);
 
 describe("Authenticated collection queries", () => {
+  it("saves a first Restaurant without a Category choice and allows filing it later", async () => {
+    const userId = randomUUID();
+    currentUser.id = userId;
+    const first = await categoryModule.createRestaurant({
+      userId,
+      values: { name: "Le Jardin", city: "Paris", categoryId: "" },
+    });
+    if (!first.ok) throw new Error("Expected Restaurant creation to succeed");
+    const unassigned = first.restaurant.category;
+    expect(unassigned).toMatchObject({
+      kind: "UNASSIGNED",
+      name: "Sans catégorie",
+    });
+    const target = await categoryModule.createCategory({
+      userId,
+      values: { name: "Terrasses" },
+    });
+    if (!target.ok) throw new Error("Expected Category creation to succeed");
+    await expect(
+      categoryModule.createRestaurant({
+        userId,
+        values: { name: "Le Parc", city: "Paris" },
+      }),
+    ).resolves.toMatchObject({
+      ok: true,
+      restaurant: { category: { id: unassigned.id } },
+    });
+    await categoryModule.updateRestaurant({
+      userId,
+      restaurantId: first.restaurant.id,
+      values: {
+        name: "Le Jardin",
+        city: "Paris",
+        categoryId: target.category.id,
+      },
+    });
+    expect(await getSpecificUserCategories()).toMatchObject([
+      { id: target.category.id },
+      { id: unassigned.id },
+    ]);
+    expect(await getAllUserRestaurants()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: "Le Jardin",
+          categoryId: target.category.id,
+        }),
+        expect.objectContaining({ name: "Le Parc", categoryId: unassigned.id }),
+      ]),
+    );
+  });
+
   it("lists canonical categories and restaurants belonging to the current user", async () => {
     const userId = randomUUID();
     const otherUserId = randomUUID();
