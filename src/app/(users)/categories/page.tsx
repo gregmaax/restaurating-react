@@ -23,23 +23,18 @@ export default async function CategoryPage() {
   }
   return (
     <>
-      <section className="notebook-cover">
-        <div className="space-y-4">
+      <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-2">
           <h1 className="page-title">Mes adresses</h1>
           <CollectionStats restaurants={restaurants} />
-          <div className="flex flex-wrap gap-2">
-            <CreateRestaurantDialog categories={categories} />
-            {categories.length === 0 && (
-              <CreateCategoryDialog className="rounded-full" />
-            )}
-          </div>
         </div>
-        <div className="table-setting" aria-hidden="true">
-          <span className="motif" />
-          <span className="motif" />
-          <span className="motif" />
+        <div className="flex flex-wrap gap-2">
+          <CreateRestaurantDialog categories={categories} />
+          {categories.length === 0 && (
+            <CreateCategoryDialog className="rounded-full" />
+          )}
         </div>
-      </section>
+      </header>
       {categories.length > 0 && (
         <nav className="mb-3 md:hidden" aria-label="Mes catégories">
           <div className="flex gap-2 overflow-x-auto p-1">

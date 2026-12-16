@@ -16,7 +16,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "~/components/ui/tooltip"
-import { ViewVerticalIcon } from "@radix-ui/react-icons"
+import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 
 const SIDEBAR_COOKIE_NAME = "sidebar:state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -218,6 +218,7 @@ const Sidebar = React.forwardRef<
         ref={ref}
         className="group peer hidden md:block text-sidebar-foreground"
         data-state={state}
+        inert={collapsible === "offcanvas" && state === "collapsed"}
         data-collapsible={state === "collapsed" ? collapsible : ""}
         data-variant={variant}
         data-side={side}
@@ -264,12 +265,18 @@ const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
   React.ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, open, openMobile, isMobile } = useSidebar()
+  const expanded = isMobile ? openMobile : open
+  const label = expanded ? "Fermer le menu" : "Ouvrir le menu"
+  const Icon = isMobile ? Menu : expanded ? PanelLeftClose : PanelLeftOpen
 
   return (
     <Button
       ref={ref}
       data-sidebar="trigger"
+      aria-expanded={expanded}
+      aria-label={label}
+      title={label}
       variant="ghost"
       size="icon"
       className={cn("h-7 w-7", className)}
@@ -279,8 +286,7 @@ const SidebarTrigger = React.forwardRef<
       }}
       {...props}
     >
-      <ViewVerticalIcon />
-      <span className="sr-only">Afficher ou masquer le menu</span>
+      <Icon aria-hidden="true" />
     </Button>
   )
 })

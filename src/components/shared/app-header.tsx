@@ -1,52 +1,35 @@
 "use client";
 
-import { Brand } from "./brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, LockKeyhole } from "lucide-react";
-import { SidebarTrigger } from "~/components/ui/sidebar";
+import { ArrowLeft } from "lucide-react";
+import { SidebarTrigger, useSidebar } from "~/components/ui/sidebar";
+import { Brand } from "./brand";
 
 export function AppHeader() {
   const pathname = usePathname();
+  const { open } = useSidebar();
+  const home = pathname === "/categories" || pathname === "/";
+
   return (
-    <header className="flex h-16 items-center justify-between gap-4 border-b px-5 sm:px-8">
-      <div className="flex min-w-0 items-center gap-3">
-        <SidebarTrigger
-          aria-label="Ouvrir ou fermer le menu"
-          className="h-10 w-10 text-primary"
-        />
-        <Link href="/categories" className="md:hidden">
-          <Brand />
-        </Link>
-        <nav
-          aria-label="Fil d'Ariane"
-          className="hidden items-center gap-2 text-sm md:flex"
-        >
+    <header className="flex items-center gap-3 border-b px-4 py-3 md:border-0 md:p-0">
+      <SidebarTrigger
+        className={`size-10 text-primary md:fixed md:top-7 md:z-20 md:size-9 md:rounded-full md:border md:bg-background md:shadow-sm md:transition-[left,background-color] md:duration-200 md:ease-linear md:hover:bg-secondary lg:top-10 [&_svg]:size-5 ${open ? "md:left-[calc(var(--sidebar-width)-1.125rem)]" : "md:left-0 md:rounded-l-none md:border-l-0"}`}
+      />
+      <Link href="/categories" className="md:hidden">
+        <Brand />
+      </Link>
+      {!home && (
+        <div className="mx-auto hidden w-full max-w-[1280px] px-10 pt-8 md:block lg:px-14 lg:pt-12">
           <Link
             href="/categories"
-            className={
-              pathname === "/categories" || pathname === "/"
-                ? "font-medium"
-                : "text-muted-foreground hover:text-primary"
-            }
+            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary"
           >
+            <ArrowLeft className="size-4" aria-hidden="true" />
             Mes adresses
           </Link>
-          {pathname !== "/categories" && pathname !== "/" && (
-            <>
-              <ChevronRight
-                className="h-3.5 w-3.5 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <span className="font-medium">Catégorie</span>
-            </>
-          )}
-        </nav>
-      </div>
-      <span className="hidden items-center gap-2 text-xs text-muted-foreground md:flex">
-        <LockKeyhole className="h-4 w-4" aria-hidden="true" />
-        Espace privé
-      </span>
+        </div>
+      )}
     </header>
   );
 }

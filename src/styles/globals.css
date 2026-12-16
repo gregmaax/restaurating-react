@@ -188,6 +188,21 @@
 }
 
 @layer components {
+  .collection-actions {
+    @apply -mt-3 mb-3;
+  }
+  @container (min-width: 42rem) {
+    .collection-controls {
+      @apply grid;
+      grid-template-columns: 1fr auto;
+    }
+    .collection-actions {
+      @apply col-start-2 row-start-1 m-0 border-b;
+    }
+    .collection-controls .toolbar {
+      @apply col-span-full;
+    }
+  }
   .toolbar {
     @apply grid items-center gap-2 pb-5 pt-4 sm:gap-3;
     grid-template-columns: calc(50% - 0.25rem) minmax(0, 1fr) auto;
@@ -314,43 +329,6 @@
     }
     .compact .entry-actions {
       @apply mt-0;
-    }
-  }
-}
-
-@layer components {
-  .notebook-cover {
-    @apply mb-5 grid items-center gap-3 overflow-hidden rounded-2xl bg-[#fff6cb] p-5;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .table-setting {
-    display: none;
-  }
-  @container (min-width: 39rem) {
-    .notebook-cover {
-      grid-template-columns: 1fr 37%;
-      padding: 1.5rem 2rem;
-    }
-    .table-setting {
-      @apply flex items-center justify-end;
-    }
-    .table-setting .motif {
-      width: 35%;
-      max-width: 8rem;
-      border-radius: 50%;
-      mix-blend-mode: normal;
-      background-position: 50% 0;
-      transform: rotate(-15deg);
-    }
-    .table-setting .motif:nth-child(2) {
-      margin-inline: -5%;
-      background-position: 100% 100%;
-      transform: translateY(-6%) rotate(15deg);
-      z-index: 1;
-    }
-    .table-setting .motif:last-child {
-      background-position: 50% 100%;
-      transform: rotate(12deg);
     }
   }
 }
