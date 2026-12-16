@@ -6,7 +6,8 @@ import { useMemo, useState } from "react";
 import { LayoutGrid, List, Search, Utensils, X } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import type { Category, Restaurant } from "~/server/db/schema";
+import type { RestaurantWithVisits } from "~/server/queries/restaurants";
+import type { Category } from "~/server/db/schema";
 import { RestaurantEntry } from "./restaurant-entry";
 import {
   restaurantCities,
@@ -20,7 +21,7 @@ export default function RestaurantList({
   restaurants,
   categories,
 }: {
-  restaurants: Restaurant[];
+  restaurants: RestaurantWithVisits[];
   categories: Category[];
 }) {
   const [search, setSearch] = useState("");

@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   numeric,
@@ -103,7 +104,9 @@ export const restaurantDirectory = createTable(
     searchName: text("search_name").notNull(),
   },
   (entry) => [
-    index("restaurant_directory_prefix_idx").on(sql`${entry.searchName} COLLATE "C"`),
+    index("restaurant_directory_prefix_idx").on(
+      sql`${entry.searchName} COLLATE "C"`,
+    ),
     index("restaurant_directory_name_idx").using(
       "gin",
       entry.searchName.op("gin_trgm_ops"),
@@ -138,6 +141,32 @@ export const restaurants = createTable(
 );
 
 export type Restaurant = typeof restaurants.$inferSelect;
+
+export const visits = createTable(
+  "visit",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    restaurantId: uuid("restaurantId")
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    visitedOn: date("visitedOn"),
+    rating: numeric("rating", { precision: 3, scale: 1, mode: "number" }),
+    comment: text("comment"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (visit) => [
+    index("visit_restaurant_idx").on(visit.restaurantId, visit.visitedOn),
+    check("visit_rating_range", sql`${visit.rating} BETWEEN 0 AND 10`),
+    check(
+      "visit_content",
+      sql`${visit.rating} IS NOT NULL OR coalesce(trim(${visit.comment}), '') <> ''`,
+    ),
+  ],
+);
+
+export type Visit = typeof visits.$inferSelect;
 
 //AUTH
 export const userRoleEnum = pgEnum("user_role", ["ADMIN", "USER"]);

@@ -1,10 +1,20 @@
-import { isValidRating } from "~/lib/rating";
+import {
+  VisitSchema,
+  VisitChangeSchema,
+  type VisitInput,
+  type VisitChange,
+} from "~/schemas";
 import { randomUUID } from "node:crypto";
 import { and, count, eq } from "drizzle-orm";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 import type * as schemaType from "~/server/db/schema";
 import type { Category } from "~/server/db/schema";
-import { categories, categorySlugs, restaurants } from "~/server/db/schema";
+import {
+  categories,
+  categorySlugs,
+  restaurants,
+  visits,
+} from "~/server/db/schema";
 
 type CategoryDatabase = NeonHttpDatabase<typeof schemaType>;
 
@@ -152,14 +162,12 @@ export const createCategoryModule = (database: CategoryDatabase) => {
     name: string;
     city: string;
     description?: string | null;
-    rating?: number | null;
   }) =>
     !values.name.trim() ||
     values.name.trim().length > 120 ||
     !values.city.trim() ||
     values.city.trim().length > 45 ||
-    (values.description?.length ?? 0) > 256 ||
-    (values.rating != null && !isValidRating(values.rating));
+    (values.description?.length ?? 0) > 256;
 
   return {
     async createCategory(input: {
@@ -445,17 +453,58 @@ export const createCategoryModule = (database: CategoryDatabase) => {
       };
     },
 
+    async changeVisit(input: {
+      userId: string;
+      restaurantId: string;
+      change: VisitChange;
+    }): Promise<{ ok: true } | RestaurantFailure> {
+      const parsed = VisitChangeSchema.safeParse(input.change);
+      if (!parsed.success) return { ok: false, reason: "validation" };
+      const change = parsed.data;
+      const [owned] = await database
+        .select({ id: restaurants.id })
+        .from(restaurants)
+        .innerJoin(categories, eq(categories.id, restaurants.categoryId))
+        .where(
+          and(
+            eq(restaurants.id, input.restaurantId),
+            eq(categories.userId, input.userId),
+          ),
+        );
+      if (!owned) return { ok: false, reason: "not_found" };
+      if (change.action === "create") {
+        await database
+          .insert(visits)
+          .values({ restaurantId: owned.id, ...change.values });
+        return { ok: true };
+      }
+      const match = and(
+        eq(visits.restaurantId, owned.id),
+        eq(visits.id, change.id),
+      );
+      const mutation =
+        change.action === "delete"
+          ? database.delete(visits).where(match)
+          : database
+              .update(visits)
+              .set({ ...change.values, rating: change.values.rating ?? null })
+              .where(match);
+      const [row] = await mutation.returning();
+      return row ? { ok: true } : { ok: false, reason: "not_found" };
+    },
+
     async createRestaurant(input: {
       userId: string;
       values: {
         categoryId?: string;
+        firstVisit?: VisitInput;
         name: string;
         city: string;
         description?: string | null;
-        rating?: number | null;
       };
     }): Promise<{ ok: true; restaurant: RestaurantView } | RestaurantFailure> {
-      if (validateRestaurant(input.values)) {
+      const visit = VisitSchema.optional().safeParse(input.values.firstVisit);
+      if (!visit.success || validateRestaurant(input.values)) {
         return { ok: false, reason: "validation" };
       }
       const category = input.values.categoryId
@@ -468,12 +517,19 @@ export const createCategoryModule = (database: CategoryDatabase) => {
         name: input.values.name.trim(),
         city: input.values.city.trim(),
         description: input.values.description?.trim() ?? null,
-        rating: input.values.rating ?? null,
         categoryId: category.category.id,
         userId: input.userId,
       };
       const insert = database.insert(restaurants).values(row);
-      if (category.inserts.length) {
+      if (visit.data) {
+        await database.batch([
+          ...category.inserts,
+          insert,
+          database
+            .insert(visits)
+            .values({ restaurantId: row.id, ...visit.data }),
+        ]);
+      } else if (category.inserts.length) {
         await database.batch([...category.inserts, insert]);
       } else {
         await insert;
@@ -485,7 +541,7 @@ export const createCategoryModule = (database: CategoryDatabase) => {
           name: row.name,
           city: row.city,
           description: row.description,
-          rating: row.rating,
+          rating: visit.data?.rating ?? null,
           category: categoryView(category.category, category.canonicalSlug),
         },
       };
@@ -499,7 +555,6 @@ export const createCategoryModule = (database: CategoryDatabase) => {
         name: string;
         city: string;
         description?: string | null;
-        rating?: number | null;
       };
     }): Promise<{ ok: true; restaurant: RestaurantView } | RestaurantFailure> {
       if (input.values.categoryId === "" || validateRestaurant(input.values)) {
@@ -529,7 +584,6 @@ export const createCategoryModule = (database: CategoryDatabase) => {
         name: input.values.name.trim(),
         city: input.values.city.trim(),
         description: input.values.description?.trim() ?? null,
-        rating: input.values.rating ?? null,
         categoryId: target.category.id,
         userId: input.userId,
         updatedAt: new Date(),
@@ -545,7 +599,7 @@ export const createCategoryModule = (database: CategoryDatabase) => {
           name: values.name,
           city: values.city,
           description: values.description,
-          rating: values.rating,
+          rating: current.rating,
           category: categoryView(target.category, target.canonicalSlug),
         },
       };

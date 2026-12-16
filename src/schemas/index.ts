@@ -74,6 +74,32 @@ export const CategorySchema = z.object({
     .optional(),
 });
 
+export const VisitSchema = z
+  .object({
+    visitedOn: z.iso.date("Indiquez une date valide.").nullable(),
+    comment: z
+      .string()
+      .trim()
+      .max(2000, "Limitez votre commentaire à 2 000 caractères."),
+    rating: z
+      .number()
+      .refine(isValidRating, "Choisissez une note de 0 à 10 par pas de 0,1.")
+      .optional(),
+  })
+  .refine((v) => v.rating != null || v.comment.length > 0, {
+    message: "Ajoutez une note ou un commentaire.",
+    path: ["comment"],
+  });
+
+export type VisitInput = z.infer<typeof VisitSchema>;
+
+export const VisitChangeSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("create"), values: VisitSchema }),
+  z.object({ action: z.literal("update"), id: z.uuid(), values: VisitSchema }),
+  z.object({ action: z.literal("delete"), id: z.uuid() }),
+]);
+export type VisitChange = z.infer<typeof VisitChangeSchema>;
+
 export const RestaurantSchema = z.object({
   id: z.string().optional(),
   name: z
@@ -91,9 +117,6 @@ export const RestaurantSchema = z.object({
     })
     .optional(),
   city: z.string().min(1, { message: "La ville est requise" }),
-  rating: z
-    .number()
-    .refine(isValidRating, "Choisissez une note de 0 à 10 par pas de 0,1.")
-    .optional(),
+  firstVisit: VisitSchema.optional(),
   categoryId: z.string().optional(),
 });

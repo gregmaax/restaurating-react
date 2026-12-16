@@ -4,10 +4,12 @@ Restaurating est un carnet privé de restaurants sur le web. Vous avez oublié l
 
 ## Mes adresses
 
-Après la connexion avec Google, ouvrez « Mes adresses » et ajoutez un restaurant en saisissant son nom et sa ville ou en choisissant une suggestion. Si vous ne choisissez pas de catégorie, vous retrouverez le restaurant dans « Sans catégorie ». Vous pourrez ensuite modifier sa fiche pour le classer ou le noter après le repas.
+Après la connexion avec Google, ouvrez « Mes adresses » et ajoutez un restaurant en saisissant son nom et sa ville ou en choisissant une suggestion. Si vous ne choisissez pas de catégorie, vous retrouverez le restaurant dans « Sans catégorie ». Vous pourrez ensuite modifier sa fiche pour le classer et ajouter une visite pour le noter.
 
 - **Retrouver une table** — recherchez dans les noms, les villes et les descriptions. Filtrez par ville et triez par date d’ajout, nom ou note.
-- **Noter un repas** — donnez une note sur 10 au dixième près. « Bonnes tables » regroupe les notes de 8 à 10. « À noter » rassemble les fiches sans note.
+- **Garder un souvenir du repas** — choisissez « Ajouter une visite » sur la carte et indiquez une note sur 10, un commentaire ou les deux. Vous pouvez aussi saisir la première visite en créant la fiche.
+- **Retrouver un repas** — cliquez sur le nombre de visites pour consulter l’historique. Le crayon permet de corriger la date, la note ou le commentaire, ou de supprimer la visite.
+- **Comparer les restaurants** — la carte affiche la moyenne des visites notées, arrondie au dixième. « Bonnes tables » regroupe les moyennes de 8 à 10. « À noter » rassemble les fiches sans note.
 - **Choisir où manger** — « Au hasard » tire un restaurant parmi les résultats filtrés. Vous pouvez aussi exporter toute cette sélection en CSV.
 
 Si vous supprimez une catégorie, vous conservez ses restaurants dans « Sans catégorie ».

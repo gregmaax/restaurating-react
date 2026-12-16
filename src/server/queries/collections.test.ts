@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { createCategoryModule } from "~/server/category/category";
 import { db } from "~/server/db";
 import { getSpecificUserCategories } from "./categories";
-import { getAllUserRestaurants } from "./restaurants";
+import {
+  getAllRestaurantsByCategoryId,
+  getAllUserRestaurants,
+} from "./restaurants";
 
 const currentUser = vi.hoisted(() => ({ id: "" }));
 vi.mock("~/lib/auth", () => ({ currentUser: async () => currentUser }));
@@ -25,7 +28,12 @@ describe("Authenticated collection queries", () => {
     currentUser.id = userId;
     const first = await categoryModule.createRestaurant({
       userId,
-      values: { name: "Le Jardin", city: "Paris", categoryId: "" },
+      values: {
+        name: "Le Jardin",
+        city: "Paris",
+        categoryId: "",
+        firstVisit: { rating: 9, comment: "Le patio", visitedOn: "2026-03-01" },
+      },
     });
     if (!first.ok) throw new Error("Expected Restaurant creation to succeed");
     const unassigned = first.restaurant.category;
@@ -64,6 +72,7 @@ describe("Authenticated collection queries", () => {
       expect.arrayContaining([
         expect.objectContaining({
           name: "Le Jardin",
+          rating: 9,
           categoryId: target.category.id,
         }),
         expect.objectContaining({ name: "Le Parc", categoryId: unassigned.id }),
@@ -92,7 +101,7 @@ describe("Authenticated collection queries", () => {
       userId,
       values: {
         name: "Mon bistrot",
-        rating: 8.7,
+        firstVisit: { rating: 8.7, comment: "", visitedOn: "2026-03-01" },
         city: "Paris",
         categoryId: owned.category.id,
       },
@@ -119,6 +128,102 @@ describe("Authenticated collection queries", () => {
     ]);
     expect(await getAllUserRestaurants()).toMatchObject([
       { id: restaurant.restaurant.id, rating: 8.7 },
+    ]);
+  });
+
+  it("keeps a private visit log and recomputes the rounded mean after each change", async () => {
+    const userId = randomUUID();
+    currentUser.id = userId;
+    const category = await categoryModule.createCategory({
+      userId,
+      values: { name: "Bistrots" },
+    });
+    if (!category.ok) throw new Error("Expected category");
+    const categoryId = category.category.id;
+    const created = await categoryModule.createRestaurant({
+      userId,
+      values: {
+        name: "Le Comptoir",
+        city: "Lyon",
+        categoryId,
+        firstVisit: {
+          rating: 8.7,
+          visitedOn: "2026-03-10",
+          comment: "Risotto",
+        },
+      },
+    });
+    if (!created.ok) throw new Error("Expected restaurant");
+    const restaurantId = created.restaurant.id;
+    const owner = { userId, restaurantId };
+    await categoryModule.changeVisit({
+      ...owner,
+      change: {
+        action: "create",
+        values: { rating: 0, visitedOn: "2026-01-01", comment: "" },
+      },
+    });
+    await categoryModule.changeVisit({
+      ...owner,
+      change: {
+        action: "create",
+        values: { visitedOn: "2026-03-11", comment: "  Tarte fine  " },
+      },
+    });
+    const [restaurant] = await getAllRestaurantsByCategoryId(categoryId);
+    expect(restaurant).toMatchObject({
+      rating: 4.4,
+      history: [
+        { comment: "Tarte fine", rating: null },
+        { comment: "Risotto", rating: 8.7 },
+        { rating: 0 },
+      ],
+    });
+    const first = restaurant?.history[1];
+    const zero = restaurant?.history[2];
+    if (!first || !zero) throw new Error("Expected visits");
+    const remove = { action: "delete", id: first.id } as const;
+    await expect(
+      categoryModule.changeVisit({
+        userId: randomUUID(),
+        restaurantId,
+        change: remove,
+      }),
+    ).resolves.toEqual({ ok: false, reason: "not_found" });
+    await expect(
+      categoryModule.changeVisit({
+        ...owner,
+        change: {
+          action: "update",
+          id: zero.id,
+          values: { visitedOn: null, comment: "  " },
+        },
+      }),
+    ).resolves.toEqual({ ok: false, reason: "validation" });
+    await categoryModule.changeVisit({
+      ...owner,
+      change: {
+        action: "update",
+        id: zero.id,
+        values: { visitedOn: null, comment: "Dessert" },
+      },
+    });
+    expect(await getAllUserRestaurants()).toMatchObject([
+      {
+        rating: 8.7,
+        history: [
+          { comment: "Tarte fine" },
+          { comment: "Risotto" },
+          { comment: "Dessert", rating: null },
+        ],
+      },
+    ]);
+    await categoryModule.changeVisit({ ...owner, change: remove });
+    expect(await getAllUserRestaurants()).toMatchObject([
+      {
+        rating: null,
+        history: [{ comment: "Tarte fine" }, { comment: "Dessert" }],
+      },
     ]);
   });
 });
