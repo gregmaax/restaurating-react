@@ -106,7 +106,7 @@ export const createCategoryModule = (database: CategoryDatabase) => {
     rating?: number | null;
   }) =>
     !values.name.trim() ||
-    values.name.trim().length > 30 ||
+    values.name.trim().length > 120 ||
     !values.city.trim() ||
     values.city.trim().length > 45 ||
     (values.description?.length ?? 0) > 256 ||

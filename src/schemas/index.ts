@@ -81,8 +81,8 @@ export const RestaurantSchema = z.object({
     .min(2, {
       message: "Le nom doit contenir au moins 2 caractères.",
     })
-    .max(30, {
-      message: "Le nom doit contenir 30 caractères maximum.",
+    .max(120, {
+      message: "Le nom doit contenir 120 caractères maximum.",
     }),
   description: z
     .string()

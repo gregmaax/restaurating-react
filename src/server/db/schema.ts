@@ -93,12 +93,29 @@ export const categorySlugs = createTable(
   }),
 );
 
+// Public Overture data, independent of users' private restaurants.
+export const restaurantDirectory = createTable(
+  "restaurant_directory",
+  {
+    name: text("name").notNull(),
+    city: text("city").notNull(),
+    street: text("street"),
+    searchName: text("search_name").notNull(),
+  },
+  (entry) => [
+    index("restaurant_directory_name_idx").using(
+      "gin",
+      entry.searchName.op("gin_trgm_ops"),
+    ),
+  ],
+);
+
 export const restaurants = createTable(
   "restaurant",
   {
     id: uuid("id").primaryKey().defaultRandom().notNull(),
     city: varchar("city", { length: 45 }).notNull(),
-    name: varchar("name", { length: 30 }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
     description: varchar("description", { length: 256 }),
     rating: numeric("rating", { precision: 3, scale: 1, mode: "number" }),
     createdAt: timestamp("created_at", { withTimezone: true })
