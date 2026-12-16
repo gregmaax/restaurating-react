@@ -64,8 +64,8 @@ export default function DeleteRestaurantDialog({
         <DialogHeader>
           <DialogTitle>Supprimer un restaurant</DialogTitle>
           <DialogDescription>
-            Le restaurant « {restaurantName} » sera retiré de vos adresses.
-            Cette action est irréversible.
+            Le restaurant « {restaurantName} » et toutes ses visites seront
+            supprimés. Cette action est irréversible.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

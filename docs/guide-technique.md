@@ -40,6 +40,12 @@ Ouvrez [localhost:3000](http://localhost:3000), connectez-vous et créez une cat
 - [La page d’une catégorie](<../src/app/(users)/categories/[categorySlug]/page.tsx>) résout le slug pour cet utilisateur. Un ancien slug redirige définitivement vers le slug actuel. Un slug inconnu ou inaccessible donne une 404.
 - [La liste](../src/components/restaurants/restaurants-list.tsx) applique les [filtres et tris](../src/components/collection/restaurant-view.ts) avant de limiter les cartes affichées. L’export et le tirage au sort portent sur tous les résultats filtrés. Pour les statistiques, une note de zéro compte dans la moyenne, une note absente en est exclue.
 
+### Historique des visites
+
+La migration [0005](../drizzle/0005_restaurant_visits.sql) reprend chaque note existante dans une visite sans date. La description reste sur la fiche. Une visite contient une note, un commentaire ou les deux. Le module de catégorie vérifie le propriétaire du restaurant et limite les modifications à ses propres visites.
+
+PostgreSQL met à jour `restaurant.rating` après chaque écriture dans `visit`. La moyenne arrondie au dixième sert aux cartes, filtres, tris et exports. Les statistiques donnent le même poids à chaque restaurant noté. Pendant la transition, le déclencheur `import_restaurant_rating` reprend les notes écrites par l’ancienne version tant que la fiche ne contient pas de visites saisies dans le nouveau carnet.
+
 ### Écriture et règles métier
 
 Pour ajouter un champ à une fiche, suivez le [formulaire](../src/components/restaurants/restaurant-form.tsx), les [schémas Zod](../src/schemas/index.ts), puis [l’action serveur](../src/actions/restaurant-actions.ts). Celle-ci prend l’identité dans la session, valide les données et appelle [categoryModule](../src/server/category/category.ts). Elle traduit ensuite le résultat en message, invalide le cache et indique la destination au client.

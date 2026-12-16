@@ -19,7 +19,7 @@ export function UpdateRestaurantDialog({
       open={open}
       onOpenChange={setOpen}
       title={restaurant.name}
-      description="Mettez à jour les détails, changez de catégorie ou gardez une note de votre dernier repas."
+      description="Modifiez la fiche ou déplacez le restaurant dans une autre catégorie."
       trigger={
         <Button
           variant="ghost"

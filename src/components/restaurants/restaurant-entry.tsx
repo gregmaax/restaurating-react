@@ -5,13 +5,8 @@ import { MapPin } from "lucide-react";
 import type { Category, Restaurant } from "~/server/db/schema";
 import DeleteRestaurantDialog from "./delete-restaurant-dialog";
 import { UpdateRestaurantDialog } from "./update-restaurant-dialog";
-
-const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "Europe/Paris",
-});
+import { VisitLog } from "./visit-log";
+import type { RestaurantWithVisits } from "~/server/queries/restaurants";
 
 // The six decorative motifs occupy two rows in assiettes.webp.
 const motifs = [
@@ -36,11 +31,11 @@ export function RestaurantEntry({
   categories,
   category,
 }: {
-  restaurant: Restaurant;
+  restaurant: RestaurantWithVisits;
   categories: Category[];
   category: Category | undefined;
 }) {
-  const { id, name, city, rating, description, createdAt } = restaurant;
+  const { id, name, city, rating, description } = restaurant;
   return (
     <article className="entry">
       <span
@@ -54,7 +49,7 @@ export function RestaurantEntry({
         {city}
       </span>
       <p className="entry-note">
-        {description?.trim() ? description : "Aucun souvenir ajouté"}
+        {description?.trim() ? description : "Aucune description"}
       </p>
       {category ? (
         <Link
@@ -74,14 +69,13 @@ export function RestaurantEntry({
           </span>
         ) : (
           <span className="whitespace-nowrap rounded-full bg-secondary px-2.5 py-1 text-sm font-bold tabular-nums text-primary">
+            <span className="sr-only">Moyenne </span>
             {formatRating(rating)}
             <span className="text-xs font-medium"> / 10</span>
           </span>
         )}
       </div>
-      <time dateTime={createdAt.toISOString()}>
-        {dateFormatter.format(createdAt)}
-      </time>
+      <VisitLog restaurant={restaurant} />
       <div className="entry-actions">
         <UpdateRestaurantDialog
           restaurant={restaurant}

@@ -5,10 +5,11 @@ const sql = neon(process.env.DATABASE_URL);
 
 try {
   await sql`
-    SELECT c."nameKey", c."kind", s."slug", s."isCanonical", r."categoryId"
+    SELECT c."nameKey", c."kind", s."slug", s."isCanonical", r."categoryId", v."visitedOn", v.rating, v.comment
     FROM "category" c
     LEFT JOIN "category_slug" s ON s."categoryId" = c."id"
     LEFT JOIN "restaurant" r ON r."categoryId" = c."id"
+    LEFT JOIN "visit" v ON v."restaurantId" = r.id
     LIMIT 0
   `;
   console.log("Database schema check passed.");

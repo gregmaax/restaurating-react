@@ -19,3 +19,6 @@ _Avoid_: Place, establishment
 **Unassigned Category**:
 A Category created lazily for one User when Restaurants need a destination during Category deletion. Each User has at most one; it is displayed as `Sans catégorie`, and its Restaurants may move in or out, but it cannot be renamed or deleted.
 _Avoid_: Uncategorized, orphaned Restaurants
+
+**Visit**:
+A private record of one meal at a Restaurant with a rating, a comment, or both. Its date may be unknown. A Restaurant’s rating is the mean of its rated Visits rounded to one decimal place.
