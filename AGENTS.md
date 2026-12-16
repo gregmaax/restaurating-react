@@ -1,3 +1,7 @@
+## Pull requests
+
+Unless the user asks otherwise, work on a dedicated branch based on the latest `origin/main`. After verifying the changes, commit them, push the branch, and open a pull request without waiting for a separate request. For follow-up work on an existing pull request, use its branch and update that pull request.
+
 ## Agent skills
 
 ### Issue tracker
