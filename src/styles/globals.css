@@ -200,8 +200,8 @@
   .entry {
     @apply grid items-center gap-x-3 rounded-2xl border bg-white px-5 pb-3 pt-4;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto 1fr auto;
-    grid-template-areas: "art rating" "title title" "city city" "note note" "visits visits" "category actions";
+    grid-template-rows: auto auto auto 1fr auto auto;
+    grid-template-areas: "art rating" "title title" "city city" "note note" "meta meta" "actions actions";
     overflow-wrap: anywhere;
   }
   .entry h3 {
@@ -218,8 +218,8 @@
   @container (max-width: 31rem) {
     .entry {
       grid-template-columns: 3.75rem minmax(0, 1fr) auto;
-      grid-template-areas: "art title title" "art city rating" "note note note" "visits visits visits" "category category actions";
-      grid-template-rows: auto auto 1fr auto;
+      grid-template-areas: "art title title" "art city rating" "note note note" "meta meta meta" "actions actions actions";
+      grid-template-rows: auto auto 1fr auto auto;
     }
     .entry h3 {
       @apply mt-0 self-end text-xl;
@@ -244,24 +244,26 @@
     flex-shrink: 0;
   }
   .entry-note {
-    @apply mb-3 mt-4 self-stretch whitespace-pre-line border-b border-dashed pb-4 text-sm leading-relaxed;
+    @apply mb-3 mt-3 self-stretch whitespace-pre-line text-sm leading-relaxed;
     grid-area: note;
+  }
+  .entry-meta {
+    @apply flex items-center justify-between gap-x-2;
+    grid-area: meta;
   }
   .entry-category {
     @apply flex min-h-9 items-center gap-2 py-1 text-xs font-medium text-primary;
-    grid-area: category;
   }
   .entry-category::before {
     content: "";
     @apply h-2 w-2 shrink-0 rounded-full bg-current;
   }
   .entry-actions {
-    @apply flex justify-self-end;
+    @apply mt-2 flex items-center;
     grid-area: actions;
   }
-  .entry-visits {
-    @apply flex flex-wrap items-center justify-between gap-x-3;
-    grid-area: visits;
+  .entry-actions > button:first-child {
+    @apply mr-auto;
   }
   .compact {
     @apply grid-cols-1 gap-0 overflow-hidden rounded-xl border;
@@ -269,8 +271,8 @@
   .compact .entry {
     @apply gap-x-2 gap-y-1 rounded-none border-0 border-b px-3 py-3 last:border-b-0 sm:gap-x-4 sm:px-5;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto auto;
-    grid-template-areas: "art title title" "art city rating" ". note note" ". visits visits" ". category actions";
+    grid-template-rows: auto auto auto auto auto;
+    grid-template-areas: "art title title" "art city rating" ". note note" "meta meta meta" "actions actions actions";
   }
   .compact .motif {
     @apply w-11;
@@ -296,8 +298,8 @@
   }
   @container (min-width: 52rem) {
     .compact .entry {
-      grid-template-areas: "art title category rating actions" "art note city . actions" ". visits visits visits actions";
-      grid-template-columns: auto minmax(0, 1fr) 21% 6rem 5rem;
+      grid-template-areas: "art title city rating actions" "art note meta meta actions";
+      grid-template-columns: auto minmax(0, 1fr) minmax(12rem, 24%) 5rem auto;
       grid-template-rows: auto auto;
     }
     .compact .motif {
@@ -310,11 +312,8 @@
     .compact .entry-note {
       @apply m-0 text-sm;
     }
-    .compact .entry-visits {
-      @apply justify-start gap-x-5;
-    }
-    .compact .entry-visits p {
-      @apply w-auto;
+    .compact .entry-actions {
+      @apply mt-0;
     }
   }
 }
@@ -353,5 +352,24 @@
       background-position: 50% 100%;
       transform: rotate(12deg);
     }
+  }
+}
+
+@layer components {
+  .visit-fields label {
+    @apply text-[13px];
+  }
+  .visit-fields input[type="date"] {
+    min-height: 34px;
+  }
+  .visit-fields input.visit-range {
+    @apply h-8 min-h-0 appearance-none rounded-[3px] bg-secondary bg-clip-content py-[13px];
+    background-origin: content-box;
+  }
+  .visit-range::-webkit-slider-thumb {
+    @apply size-3.5 appearance-none rounded-full bg-primary;
+  }
+  .visit-range::-moz-range-thumb {
+    @apply size-3.5 rounded-full border-0 bg-primary;
   }
 }
