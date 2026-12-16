@@ -95,7 +95,7 @@ export default function RestaurantForm({
             control={form.control}
             name="categoryId"
             render={({ field }) =>
-              categories ? (
+              categories?.length ? (
                 <FormItem>
                   <FormLabel>Catégorie</FormLabel>
                   <FormControl>
@@ -104,17 +104,23 @@ export default function RestaurantForm({
                       disabled={isPending}
                       className="flex h-10 w-full rounded-md border border-input bg-background py-2 pl-3 pr-10 text-sm"
                     >
-                      {categories.map((category) => (
-                        <option key={category.id} value={category.id}>
-                          {category.name}
-                        </option>
-                      ))}
+                      {!isUpdating && <option value="">Sans catégorie</option>}
+                      {categories
+                        .filter(
+                          (category) =>
+                            isUpdating || category.kind !== "UNASSIGNED",
+                        )
+                        .map((category) => (
+                          <option key={category.id} value={category.id}>
+                            {category.name}
+                          </option>
+                        ))}
                     </select>
                   </FormControl>
                   <FormDescription>
                     {isUpdating
                       ? "Déplacez ce restaurant vers une autre catégorie."
-                      : "Choisissez où ranger ce restaurant."}
+                      : "Vous pourrez choisir une catégorie plus tard."}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

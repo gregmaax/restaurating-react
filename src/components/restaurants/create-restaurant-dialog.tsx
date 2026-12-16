@@ -7,10 +7,10 @@ import { EditorPanel } from "../shared/editor-panel";
 import type { Category } from "~/server/db/schema";
 
 export function CreateRestaurantDialog({
-  categoryId,
+  categoryId = "",
   categories,
 }: {
-  categoryId: string;
+  categoryId?: string;
   categories?: Category[];
 }) {
   const [open, setOpen] = useState(false);

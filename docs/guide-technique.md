@@ -26,7 +26,7 @@ pnpm db:migrate
 pnpm dev
 ```
 
-Ouvrez [localhost:3000](http://localhost:3000), connectez-vous et créez une catégorie puis une fiche manuellement. La fiche doit apparaître dans sa catégorie et dans « Mes adresses ». Si le schéma est incomplet, `pnpm dev` peut s’arrêter au contrôle `db:check` sans appliquer les migrations.
+Ouvrez [localhost:3000](http://localhost:3000), connectez-vous et ajoutez une fiche depuis « Mes adresses » sans choisir de catégorie. Vérifiez qu’elle apparaît dans « Sans catégorie » et dans « Mes adresses », puis créez une catégorie et déplacez-y la fiche. Si le schéma est incomplet, `pnpm dev` peut s’arrêter au contrôle `db:check` sans appliquer les migrations.
 
 ## Suivre une modification dans le code
 
@@ -52,7 +52,7 @@ Pour ajouter un champ à une fiche, suivez le [formulaire](../src/components/res
 
 Le même module reçoit les [actions sur les catégories](../src/actions/category-actions.ts). Gardez ensemble les règles suivantes, détaillées dans le [glossaire](../CONTEXT.md) et l’[ADR 0001](adr/0001-deepen-category-lifecycle-module.md).
 
-- Un restaurant appartient à une seule catégorie. Le module autorise les déplacements uniquement entre catégories du même utilisateur.
+- Un restaurant appartient à une seule catégorie. Sans choix explicite à la création, le module utilise « Sans catégorie » et la crée au besoin dans la même transaction. Le module autorise les déplacements uniquement entre catégories du même utilisateur.
 - Pour un utilisateur donné, les noms de catégorie sont uniques après normalisation des accents, de la casse et des espaces. Deux restaurants peuvent porter le même nom.
 - La suppression d’une catégorie non vide déplace ses restaurants dans « Sans catégorie » dans la même transaction. Le module crée cette catégorie protégée au besoin.
 - Le registre `category_slug` réserve les slugs actuels et historiques jusqu’à la suppression. Les colonnes `category.slug` et `restaurant.userId` sont encore écrites pour compatibilité. Utilisez le registre pour les URL et la catégorie pour déterminer le propriétaire.

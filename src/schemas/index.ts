@@ -118,5 +118,5 @@ export const RestaurantSchema = z.object({
     .optional(),
   city: z.string().min(1, { message: "La ville est requise" }),
   firstVisit: VisitSchema.optional(),
-  categoryId: z.string(),
+  categoryId: z.string().optional(),
 });

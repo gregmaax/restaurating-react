@@ -93,7 +93,10 @@ const categoryView = (
 });
 
 export const createCategoryModule = (database: CategoryDatabase) => {
-  const getOwnedCategory = async (userId: string, categoryId: string) => {
+  const getOwnedCategory = async (
+    userId: string,
+    categoryId: string | null,
+  ) => {
     const rows = await database
       .select({ category: categories, canonicalSlug: categorySlugs.slug })
       .from(categories)
@@ -104,9 +107,55 @@ export const createCategoryModule = (database: CategoryDatabase) => {
           eq(categorySlugs.isCanonical, true),
         ),
       )
-      .where(and(eq(categories.id, categoryId), eq(categories.userId, userId)))
+      .where(
+        and(
+          eq(categories.userId, userId),
+          categoryId === null
+            ? eq(categories.kind, "UNASSIGNED")
+            : eq(categories.id, categoryId),
+        ),
+      )
       .limit(1);
-    return rows[0];
+    return rows[0] && { ...rows[0], inserts: [] as const };
+  };
+
+  const prepareUnassignedCategory = async (userId: string) => {
+    const unassigned = await getOwnedCategory(userId, null);
+    if (unassigned) return unassigned;
+
+    const id = randomUUID();
+    const baseSlug = "sans-categorie";
+    const occupied = await database
+      .select({ id: categorySlugs.id })
+      .from(categorySlugs)
+      .where(
+        and(eq(categorySlugs.userId, userId), eq(categorySlugs.slug, baseSlug)),
+      )
+      .limit(1);
+    const slug = occupied.length ? `${baseSlug}-${id.slice(0, 8)}` : baseSlug;
+    const category = {
+      id,
+      name: "Sans catégorie",
+      nameKey: "sans categorie",
+      slug,
+      kind: "UNASSIGNED" as const,
+      description: null,
+      userId,
+    };
+    const inserts = [
+      database.insert(categories).values(category),
+      database.insert(categorySlugs).values({
+        categoryId: id,
+        userId,
+        slug,
+        isCanonical: true,
+      }),
+    ] as const;
+    return {
+      category: { ...category, createdAt: new Date(), updatedAt: null },
+      canonicalSlug: slug,
+      inserts,
+    };
   };
 
   const validateRestaurant = (values: {
@@ -373,25 +422,7 @@ export const createCategoryModule = (database: CategoryDatabase) => {
         return { ok: true, movedRestaurantCount: 0, unassignedCategory: null };
       }
 
-      let unassigned = await database
-        .select({ category: categories, canonicalSlug: categorySlugs.slug })
-        .from(categories)
-        .innerJoin(
-          categorySlugs,
-          and(
-            eq(categorySlugs.categoryId, categories.id),
-            eq(categorySlugs.isCanonical, true),
-          ),
-        )
-        .where(
-          and(
-            eq(categories.userId, input.userId),
-            eq(categories.kind, "UNASSIGNED"),
-          ),
-        )
-        .limit(1)
-        .then((rows) => rows[0]);
-
+      const unassigned = await prepareUnassignedCategory(input.userId);
       const moveRestaurants = (categoryId: string) =>
         database
           .update(restaurants)
@@ -406,52 +437,11 @@ export const createCategoryModule = (database: CategoryDatabase) => {
           ),
         );
 
-      if (!unassigned) {
-        const id = randomUUID();
-        const baseSlug = "sans-categorie";
-        const occupied = await database
-          .select({ id: categorySlugs.id })
-          .from(categorySlugs)
-          .where(
-            and(
-              eq(categorySlugs.userId, input.userId),
-              eq(categorySlugs.slug, baseSlug),
-            ),
-          )
-          .limit(1);
-        const slug = occupied.length
-          ? `${baseSlug}-${id.slice(0, 8)}`
-          : baseSlug;
-        const category = {
-          id,
-          name: "Sans catégorie",
-          nameKey: "sans categorie",
-          slug,
-          kind: "UNASSIGNED" as const,
-          description: null,
-          userId: input.userId,
-        };
-        await database.batch([
-          database.insert(categories).values(category),
-          database.insert(categorySlugs).values({
-            categoryId: id,
-            userId: input.userId,
-            slug,
-            isCanonical: true,
-          }),
-          moveRestaurants(id),
-          deleteSource,
-        ]);
-        unassigned = {
-          category: { ...category, createdAt: new Date(), updatedAt: null },
-          canonicalSlug: slug,
-        };
-      } else {
-        await database.batch([
-          moveRestaurants(unassigned.category.id),
-          deleteSource,
-        ]);
-      }
+      await database.batch([
+        ...unassigned.inserts,
+        moveRestaurants(unassigned.category.id),
+        deleteSource,
+      ]);
 
       return {
         ok: true,
@@ -506,7 +496,7 @@ export const createCategoryModule = (database: CategoryDatabase) => {
     async createRestaurant(input: {
       userId: string;
       values: {
-        categoryId: string;
+        categoryId?: string;
         firstVisit?: VisitInput;
         name: string;
         city: string;
@@ -517,10 +507,9 @@ export const createCategoryModule = (database: CategoryDatabase) => {
       if (!visit.success || validateRestaurant(input.values)) {
         return { ok: false, reason: "validation" };
       }
-      const category = await getOwnedCategory(
-        input.userId,
-        input.values.categoryId,
-      );
+      const category = input.values.categoryId
+        ? await getOwnedCategory(input.userId, input.values.categoryId)
+        : await prepareUnassignedCategory(input.userId);
       if (!category) return { ok: false, reason: "not_found" };
 
       const row = {
@@ -534,11 +523,14 @@ export const createCategoryModule = (database: CategoryDatabase) => {
       const insert = database.insert(restaurants).values(row);
       if (visit.data) {
         await database.batch([
+          ...category.inserts,
           insert,
           database
             .insert(visits)
             .values({ restaurantId: row.id, ...visit.data }),
         ]);
+      } else if (category.inserts.length) {
+        await database.batch([...category.inserts, insert]);
       } else {
         await insert;
       }
@@ -565,7 +557,7 @@ export const createCategoryModule = (database: CategoryDatabase) => {
         description?: string | null;
       };
     }): Promise<{ ok: true; restaurant: RestaurantView } | RestaurantFailure> {
-      if (validateRestaurant(input.values)) {
+      if (input.values.categoryId === "" || validateRestaurant(input.values)) {
         return { ok: false, reason: "validation" };
       }
       const current = await database
