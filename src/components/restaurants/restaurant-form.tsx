@@ -3,6 +3,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "../ui/button";
+import { RestaurantName } from "./restaurant-name";
 import { Input } from "../ui/input";
 
 import type { z } from "zod";
@@ -129,13 +130,26 @@ export default function RestaurantForm({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Nom</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
+                {isUpdating ? (
+                  <FormControl>
+                    <Input
+                      {...field}
+                      disabled={isPending}
+                      placeholder="Le nom de cette bonne table"
+                    />
+                  </FormControl>
+                ) : (
+                  <RestaurantName
+                    field={field}
                     disabled={isPending}
-                    placeholder="Le nom de cette bonne table"
+                    onCityChange={(city) =>
+                      form.setValue("city", city, {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      })
+                    }
                   />
-                </FormControl>
+                )}
                 <FormMessage />
               </FormItem>
             )}

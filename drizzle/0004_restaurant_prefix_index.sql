@@ -1,0 +1,1 @@
+CREATE INDEX "restaurant_directory_prefix_idx" ON "restaurant_directory" USING btree ("search_name" COLLATE "C");
