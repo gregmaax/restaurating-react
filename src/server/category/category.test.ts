@@ -141,7 +141,7 @@ describe("Category module", () => {
         name: "Le Test",
         city: "Paris",
         description: null,
-        rating: 8.7,
+        firstVisit: { rating: 8.7, comment: "", visitedOn: "2026-03-01" },
       },
     });
     if (!restaurant.ok) throw new Error("Expected successful creation");
@@ -164,11 +164,11 @@ describe("Category module", () => {
     const moved = await categoryModule.updateRestaurant({
       userId,
       restaurantId: restaurant.restaurant.id,
-      values: { name: "Le Test", city: "Lyon", rating: 0 },
+      values: { name: "Le Test", city: "Lyon" },
     });
     expect(moved).toMatchObject({
       ok: true,
-      restaurant: { rating: 0, category: { kind: "UNASSIGNED" } },
+      restaurant: { rating: 8.7, category: { kind: "UNASSIGNED" } },
     });
     if (!deleted.ok || !deleted.unassignedCategory) {
       throw new Error("Expected an Unassigned Category");

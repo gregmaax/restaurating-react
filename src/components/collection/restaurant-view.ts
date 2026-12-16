@@ -19,8 +19,8 @@ export function restaurantCities(restaurants: Restaurant[]) {
   return [...cities.values()].sort((a, b) => a.localeCompare(b, "fr"));
 }
 
-export function selectRestaurants(
-  restaurants: Restaurant[],
+export function selectRestaurants<T extends Restaurant>(
+  restaurants: T[],
   filters: {
     search: string;
     city: string;

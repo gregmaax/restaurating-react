@@ -16,7 +16,7 @@ import {
   FormLabel,
   FormMessage,
 } from "~/components/ui/form";
-import { formatRating } from "~/lib/rating";
+import { newVisit, VisitFields } from "./visit-fields";
 import { Textarea } from "../ui/textarea";
 import { RestaurantSchema } from "~/schemas";
 import {
@@ -54,7 +54,6 @@ export default function RestaurantForm({
       city: restaurant?.city ?? "",
       name: restaurant?.name ?? "",
       description: restaurant?.description ?? "",
-      rating: restaurant?.rating ?? undefined,
       categoryId: restaurant?.categoryId ?? categoryId,
     },
   });
@@ -177,14 +176,14 @@ export default function RestaurantForm({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  Votre souvenir{" "}
+                  Description du restaurant{" "}
                   <span className="font-normal text-muted-foreground">
                     facultatif
                   </span>
                 </FormLabel>
                 <FormControl>
                   <Textarea
-                    placeholder="Le plat à reprendre, l’ambiance, la table près de la fenêtre…"
+                    placeholder="La cuisine, le quartier, la terrasse…"
                     {...field}
                     disabled={isPending}
                   />
@@ -193,72 +192,45 @@ export default function RestaurantForm({
               </FormItem>
             )}
           />
-          <FormField
-            control={form.control}
-            name="rating"
-            render={({ field }) => (
-              <FormItem>
-                <div className="flex items-center justify-between">
-                  <FormLabel>
-                    Votre note{" "}
-                    <span className="font-normal text-muted-foreground">
-                      (facultative)
-                    </span>
-                  </FormLabel>
-                  <span className="font-bold tabular-nums text-primary">
-                    {field.value == null
-                      ? "À noter"
-                      : `${formatRating(field.value)} / 10`}
-                  </span>
-                </div>
-                <FormControl>
-                  <input
-                    {...field}
-                    type="range"
-                    min={0}
-                    max={10}
-                    step={0.1}
-                    value={field.value ?? 5}
-                    aria-valuetext={
-                      field.value == null
-                        ? "Sans note"
-                        : `${formatRating(field.value)} sur 10`
-                    }
-                    onChange={(event) =>
-                      field.onChange(event.currentTarget.valueAsNumber)
-                    }
-                    onClick={(event) => {
-                      // Clicking the initial midpoint doesn't fire a change event.
-                      if (field.value == null)
-                        field.onChange(event.currentTarget.valueAsNumber);
-                    }}
-                    disabled={isPending}
-                    className="block w-full cursor-pointer accent-primary focus-visible:ring-2 focus-visible:ring-primary"
-                  />
-                </FormControl>
-                <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>0</span>
-                  {field.value != null && (
-                    <button
-                      type="button"
+          {!isUpdating && (
+            <FormField
+              control={form.control}
+              name="firstVisit"
+              render={({ field }) => (
+                <div className="space-y-4 border-t border-dashed pt-4">
+                  <label className="flex items-center gap-2 text-sm font-medium">
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-primary"
                       disabled={isPending}
-                      className="underline underline-offset-4"
-                      onClick={() =>
-                        form.setValue("rating", undefined, {
-                          shouldDirty: true,
-                          shouldValidate: true,
-                        })
+                      checked={!!field.value}
+                      onChange={(event) =>
+                        field.onChange(
+                          event.target.checked ? newVisit() : undefined,
+                        )
                       }
-                    >
-                      Retirer la note
-                    </button>
+                    />
+                    Ajouter ma première visite
+                  </label>
+                  {field.value && (
+                    <>
+                      <VisitFields
+                        value={field.value}
+                        onChange={field.onChange}
+                        disabled={isPending}
+                      />
+                      <FormError
+                        message={
+                          form.formState.errors.firstVisit?.comment?.message ??
+                          form.formState.errors.firstVisit?.visitedOn?.message
+                        }
+                      />
+                    </>
                   )}
-                  <span>10</span>
                 </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              )}
+            />
+          )}
           <FormError message={error} />
           <Button type="submit" disabled={isPending} variant="custom_primary">
             {isPending
