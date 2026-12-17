@@ -119,6 +119,7 @@ export const restaurants = createTable(
   {
     id: uuid("id").primaryKey().defaultRandom().notNull(),
     city: varchar("city", { length: 45 }).notNull(),
+    address: text("address"),
     name: varchar("name", { length: 120 }).notNull(),
     description: varchar("description", { length: 256 }),
     rating: numeric("rating", { precision: 3, scale: 1, mode: "number" }),

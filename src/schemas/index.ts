@@ -116,6 +116,7 @@ export const RestaurantSchema = z.object({
       message: "La description doit contenir 256 caractères maximum.",
     })
     .optional(),
+  address: z.string().optional(),
   city: z.string().min(1, { message: "La ville est requise" }),
   firstVisit: VisitSchema.optional(),
   categoryId: z.string().optional(),

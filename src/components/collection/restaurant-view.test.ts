@@ -10,6 +10,7 @@ import {
 const restaurant = (id: string, values: Partial<Restaurant>): Restaurant => ({
   id,
   name: "Restaurant",
+  address: null,
   city: "Paris",
   description: null,
   rating: null,

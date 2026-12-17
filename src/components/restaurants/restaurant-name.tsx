@@ -10,10 +10,10 @@ import { Input } from "../ui/input";
 type Props = {
   field: ControllerRenderProps<z.infer<typeof RestaurantSchema>, "name">;
   disabled: boolean;
-  onCityChange: (city: string) => void;
+  onSelect: (suggestion: Suggestion) => void;
 };
 
-export function RestaurantName({ field, disabled, onCityChange }: Props) {
+export function RestaurantName({ field, disabled, onSelect }: Props) {
   const listId = useId();
   const [results, setResults] = useState<Suggestion[]>([]);
   const [active, setActive] = useState(-1);
@@ -54,7 +54,7 @@ export function RestaurantName({ field, disabled, onCityChange }: Props) {
     const suggestion = results[index];
     if (suggestion) {
       field.onChange(suggestion.name);
-      onCityChange(suggestion.city);
+      onSelect(suggestion);
     }
     reset();
   }
@@ -110,7 +110,7 @@ export function RestaurantName({ field, disabled, onCityChange }: Props) {
       </FormControl>
       <FormDescription className="sr-only">
         Saisissez un nom librement ou choisissez une suggestion pour remplir la
-        ville.
+        ville et l’adresse si elle est disponible.
       </FormDescription>
       {open && (
         <ul

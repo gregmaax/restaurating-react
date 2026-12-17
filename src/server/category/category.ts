@@ -52,12 +52,15 @@ export type RestaurantView = {
   id: string;
   name: string;
   city: string;
+  address: string | null;
   description: string | null;
   rating: number | null;
   category: CategoryView;
 };
 
 type RestaurantFailure = ValidationFailure | { ok: false; reason: "not_found" };
+
+const normalizeAddress = (address = "") => address.trim() || null;
 
 const normalizeName = (name: string) =>
   name
@@ -500,6 +503,7 @@ export const createCategoryModule = (database: CategoryDatabase) => {
         firstVisit?: VisitInput;
         name: string;
         city: string;
+        address?: string;
         description?: string | null;
       };
     }): Promise<{ ok: true; restaurant: RestaurantView } | RestaurantFailure> {
@@ -516,6 +520,7 @@ export const createCategoryModule = (database: CategoryDatabase) => {
         id: randomUUID(),
         name: input.values.name.trim(),
         city: input.values.city.trim(),
+        address: normalizeAddress(input.values.address),
         description: input.values.description?.trim() ?? null,
         categoryId: category.category.id,
         userId: input.userId,
@@ -540,6 +545,7 @@ export const createCategoryModule = (database: CategoryDatabase) => {
           id: row.id,
           name: row.name,
           city: row.city,
+          address: row.address,
           description: row.description,
           rating: visit.data?.rating ?? null,
           category: categoryView(category.category, category.canonicalSlug),
@@ -554,6 +560,7 @@ export const createCategoryModule = (database: CategoryDatabase) => {
         categoryId?: string;
         name: string;
         city: string;
+        address?: string;
         description?: string | null;
       };
     }): Promise<{ ok: true; restaurant: RestaurantView } | RestaurantFailure> {
@@ -583,6 +590,10 @@ export const createCategoryModule = (database: CategoryDatabase) => {
       const values = {
         name: input.values.name.trim(),
         city: input.values.city.trim(),
+        address:
+          input.values.address === undefined
+            ? current.address
+            : normalizeAddress(input.values.address),
         description: input.values.description?.trim() ?? null,
         categoryId: target.category.id,
         userId: input.userId,
@@ -598,6 +609,7 @@ export const createCategoryModule = (database: CategoryDatabase) => {
           id: input.restaurantId,
           name: values.name,
           city: values.city,
+          address: values.address,
           description: values.description,
           rating: current.rating,
           category: categoryView(target.category, target.canonicalSlug),
