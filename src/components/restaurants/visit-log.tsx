@@ -72,9 +72,7 @@ export function VisitEditor({
             variant={inHistory ? "default" : "custom_secondary"}
             size="sm"
             className={
-              inHistory
-                ? "w-full text-[13px]"
-                : "gap-1.5 text-xs text-primary"
+              inHistory ? "w-full text-[13px]" : "gap-1.5 text-xs text-primary"
             }
           >
             <Plus />
@@ -219,14 +217,7 @@ export function VisitLog({ restaurant }: { restaurant: RestaurantWithVisits }) {
   const { history, rating } = restaurant;
   const last = history[0];
   const count = `${history.length} visite${history.length > 1 ? "s" : ""}`;
-  if (!last)
-    return (
-      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <History size={14} />
-        Aucune visite
-      </span>
-    );
-  const date = last.visitedOn
+  const date = last?.visitedOn
     ? dateLabel(last.visitedOn, { dateStyle: "short" })
     : "sans date";
   return (
@@ -236,10 +227,10 @@ export function VisitLog({ restaurant }: { restaurant: RestaurantWithVisits }) {
           variant="link"
           size="sm"
           className="h-8 gap-1.5 px-0 text-xs text-[#196b58] [&_svg]:size-3.5"
-          aria-label={`Historique de ${restaurant.name}, ${count}, dernière visite ${date}`}
+          aria-label={`Historique de ${restaurant.name}, ${last ? `${count}, dernière visite ${date}` : "aucune visite"}`}
         >
           <History />
-          {count} · {date}
+          {last ? `${count} · ${date}` : "Aucune visite"}
         </Button>
       </DialogTrigger>
       <DialogContent
@@ -257,6 +248,11 @@ export function VisitLog({ restaurant }: { restaurant: RestaurantWithVisits }) {
               {restaurant.name}
             </DialogTitle>
             <DialogDescription className="mt-1 flex flex-wrap items-center gap-x-2 text-xs">
+              <span className="w-full [overflow-wrap:anywhere]">
+                {[restaurant.address, restaurant.city]
+                  .filter(Boolean)
+                  .join(", ")}
+              </span>
               <span className="inline-flex items-center gap-1.5 font-medium text-[#196b58]">
                 <History size={14} />
                 {count}

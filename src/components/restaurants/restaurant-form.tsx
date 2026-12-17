@@ -51,6 +51,7 @@ export default function RestaurantForm({
     resolver: zodResolver(RestaurantSchema),
     defaultValues: {
       id: restaurant?.id ?? "",
+      address: restaurant?.address ?? "",
       city: restaurant?.city ?? "",
       name: restaurant?.name ?? "",
       description: restaurant?.description ?? "",
@@ -147,14 +148,38 @@ export default function RestaurantForm({
                   <RestaurantName
                     field={field}
                     disabled={isPending}
-                    onCityChange={(city) =>
-                      form.setValue("city", city, {
+                    onSelect={({ city, street }) => {
+                      const options = {
                         shouldDirty: true,
                         shouldValidate: true,
-                      })
-                    }
+                      };
+                      form.setValue("city", city, options);
+                      form.setValue("address", street ?? "", options);
+                    }}
                   />
                 )}
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="address"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>
+                  Adresse{" "}
+                  <span className="font-normal text-muted-foreground">
+                    facultative
+                  </span>
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    disabled={isPending}
+                    placeholder="12 rue des Lilas"
+                  />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}

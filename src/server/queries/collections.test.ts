@@ -31,6 +31,7 @@ describe("Authenticated collection queries", () => {
       values: {
         name: "Le Jardin",
         city: "Paris",
+        address: "12 bis rue de l’Église",
         categoryId: "",
         firstVisit: { rating: 9, comment: "Le patio", visitedOn: "2026-03-01" },
       },
@@ -72,10 +73,15 @@ describe("Authenticated collection queries", () => {
       expect.arrayContaining([
         expect.objectContaining({
           name: "Le Jardin",
+          address: "12 bis rue de l’Église",
           rating: 9,
           categoryId: target.category.id,
         }),
-        expect.objectContaining({ name: "Le Parc", categoryId: unassigned.id }),
+        expect.objectContaining({
+          name: "Le Parc",
+          address: null,
+          categoryId: unassigned.id,
+        }),
       ]),
     );
   });

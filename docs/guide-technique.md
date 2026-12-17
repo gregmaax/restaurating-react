@@ -82,7 +82,7 @@ Supprimez la branche de test après vérification. Pour chaque PR, [Category int
 
 ## Suggestions de restaurants
 
-La [route authentifiée](../src/app/api/restaurants/suggestions/route.ts) reçoit `GET /api/restaurants/suggestions?name=...`. La [recherche](../src/server/restaurant-directory.ts) renvoie jusqu’à cinq suggestions en privilégiant les préfixes. La rue aide à distinguer les homonymes. Seuls le nom et la ville sont copiés dans la fiche.
+La [route authentifiée](../src/app/api/restaurants/suggestions/route.ts) reçoit `GET /api/restaurants/suggestions?name=...`. La [recherche](../src/server/restaurant-directory.ts) renvoie jusqu’à cinq suggestions en privilégiant les préfixes. La rue aide à distinguer les homonymes. La sélection copie le nom, la ville et la rue dans la fiche. Le champ Adresse reste modifiable et facultatif. Les cartes affichent uniquement la ville.
 
 ### Charger l’annuaire en développement
 
