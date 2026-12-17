@@ -1,0 +1,138 @@
+.landing {
+  background: #fff9eb;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.landing > * {
+  width: min(88%, 1200px);
+  margin-inline: auto;
+}
+.landing main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 46% 54%;
+  align-items: center;
+  padding-block: 3rem 5rem;
+}
+.landing h1 {
+  color: hsl(var(--primary));
+  font-size: clamp(3rem, 6.65vw, 5.75rem);
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  line-height: 0.97;
+}
+.album {
+  position: relative;
+  width: 100%;
+  max-width: clamp(355px, 74svh, 630px);
+  margin: auto;
+  aspect-ratio: 1.04;
+}
+.postcard,
+.note {
+  position: absolute;
+  background: white;
+  box-shadow:
+    0 2px 4px #4025001a,
+    0 12px 32px #56320924;
+}
+.postcard {
+  width: 84%;
+  right: 4%;
+  padding: 2%;
+  transform: rotate(5deg);
+}
+.postcard::before {
+  content: "";
+  position: absolute;
+  left: 32%;
+  top: -3%;
+  width: 36%;
+  height: 8%;
+  transform: rotate(-10deg);
+  background: #ffdf77d9;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    98% 30%,
+    100% 53%,
+    98% 76%,
+    100% 100%,
+    0 100%,
+    2% 72%,
+    0 50%,
+    2% 25%
+  );
+}
+.note {
+  bottom: 0;
+  width: min(100%, 23rem);
+  transform: rotate(-4deg);
+  padding: 1rem 1.25rem 0;
+  border-radius: 4px;
+  font-size: clamp(0.875rem, 1.3vw, 1rem);
+}
+.note h2 {
+  font-size: 1.35em;
+}
+.note p {
+  margin: 0.75rem 0 1rem;
+  min-height: 3em;
+}
+.plate {
+  width: 2.6em;
+  aspect-ratio: 1;
+  background: url("/assiettes.webp") 0 0 / 300% 200%;
+}
+.note button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
+}
+.note button:hover {
+  background: hsl(var(--secondary));
+}
+.landing::after {
+  content: "";
+  height: 24px;
+  background: conic-gradient(
+      #152ecf 25%,
+      transparent 0 50%,
+      #152ecf 0 75%,
+      transparent 0
+    )
+    0 0/24px 24px;
+}
+@media (max-width: 767px) {
+  .landing > * {
+    width: calc(100% - 2rem);
+  }
+  .landing main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 2rem;
+    padding-block: 0.5rem 2rem;
+  }
+  .landing h1 {
+    font-size: clamp(2.8rem, 12.5vw, 4rem);
+  }
+  .album {
+    max-width: 28rem;
+    aspect-ratio: auto;
+    padding-top: min(53vw, 17rem);
+    text-align: left;
+  }
+  .postcard {
+    top: 0;
+  }
+  .note {
+    position: relative;
+    width: min(95%, 21rem);
+    margin-left: 2%;
+    padding: 0.75rem 0.875rem 0;
+  }
+}
