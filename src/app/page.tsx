@@ -1,7 +1,8 @@
+import "@fontsource-variable/fraunces/full-italic.css";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BookOpen, LockKeyhole } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { currentSession } from "~/lib/auth";
 import { Button } from "~/components/ui/button";
 import { Brand } from "~/components/shared/brand";
@@ -32,7 +33,7 @@ export default async function HomePage() {
             <br />
             adresses.
           </h1>
-          <p className="mx-auto my-4 max-w-[25rem] text-pretty leading-relaxed md:mx-0 md:my-6 md:pr-5 lg:my-8 lg:text-lg">
+          <p className="display-face mx-auto my-5 max-w-[26rem] text-balance text-lg italic leading-snug md:mx-0 md:my-6 md:pr-5 lg:my-8 lg:text-xl">
             Classez vos restaurants, notez chaque visite et gardez en mémoire
             les plats à recommander.
           </p>
@@ -42,10 +43,6 @@ export default async function HomePage() {
               Créer mon carnet
             </Link>
           </Button>
-          <div className="mt-4 flex items-center gap-1.5 text-sm max-md:justify-center">
-            <LockKeyhole size={15} aria-hidden="true" />
-            Vos adresses restent privées.
-          </div>
         </div>
         <div className={styles.album}>
           <div className={styles.postcard}>
