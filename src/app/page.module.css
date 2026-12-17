@@ -1,120 +1,86 @@
 .landing {
-  background: #fff9eb;
+  --paper: #fff9e9;
+  background: var(--paper);
   min-height: 100svh;
+  position: relative;
   display: flex;
   flex-direction: column;
 }
-.landing > * {
-  width: min(88%, 1200px);
-  margin-inline: auto;
-}
 .landing main {
   flex: 1;
-  display: grid;
-  grid-template-columns: 46% 54%;
+  display: flex;
   align-items: center;
-  padding-block: 3rem 5rem;
 }
 .landing h1 {
   color: hsl(var(--primary));
-  font-size: clamp(3rem, 6.65vw, 5.75rem);
-  font-weight: 750;
+  font-weight: 760;
   letter-spacing: -0.05em;
-  line-height: 0.97;
+  line-height: 0.98;
 }
 .intro {
   font-family: "DM Sans Variable", sans-serif;
   letter-spacing: -0.02em;
 }
-.album {
-  position: relative;
-  width: 100%;
-  max-width: clamp(355px, 74svh, 630px);
-  margin: auto;
-  aspect-ratio: 1.04;
-}
-.postcard,
-.note {
-  position: absolute;
-  background: white;
-  box-shadow:
-    0 2px 4px #4025001a,
-    0 12px 32px #56320924;
-}
-.postcard {
-  width: 84%;
-  right: 4%;
-  padding: 2%;
-  transform: rotate(5deg);
-}
-.postcard::before {
-  content: "";
-  position: absolute;
-  left: 32%;
-  top: -3%;
-  width: 36%;
-  height: 8%;
-  transform: rotate(-10deg);
-  background: #ffdf77d9;
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    98% 30%,
-    100% 53%,
-    98% 76%,
-    100% 100%,
-    0 100%,
-    2% 72%,
-    0 50%,
-    2% 25%
-  );
-}
-.note {
-  bottom: 0;
-  width: min(100%, 23rem);
-  transform: rotate(-4deg);
-  padding: 1rem 1.25rem 0;
-  border-radius: 4px;
-  font-size: clamp(0.875rem, 1.3vw, 1rem);
-}
-.note h2 {
-  font-size: 1.35em;
-}
-.note p {
-  margin: 0.75rem 0 1rem;
-  min-height: 3em;
-}
-.plate {
-  width: 2.6em;
-  aspect-ratio: 1;
-  background: url("/assiettes.webp") 0 0 / 300% 200%;
-}
-.note button {
-  display: grid;
-  place-items: center;
-  height: 44px;
-  width: 44px;
-}
-.note button:hover {
-  background: hsl(var(--secondary));
-}
-.landing::after {
-  content: "";
-  height: 24px;
-  background: conic-gradient(
-      #152ecf 25%,
-      transparent 0 50%,
-      #152ecf 0 75%,
-      transparent 0
-    )
-    0 0/24px 24px;
-}
-@media (max-width: 767px) {
-  .landing > * {
-    width: calc(100% - 2rem);
+@media (min-width: 768px) {
+  .landing header {
+    position: relative;
+    z-index: 1;
+  }
+  .landing header > span {
+    font-size: clamp(1.55rem, 2.15vw, 2rem);
+  }
+  .landing header img {
+    width: 1.48em;
   }
   .landing main {
-    display: flex;
+    padding: 2rem 3% max(3rem, 9svh) 6%;
+    width: 49%;
+  }
+  .landing h1 {
+    font-size: clamp(3rem, min(6.67vw, 11.5svh), 7.5rem);
+  }
+  .landing .intro {
+    font-size: clamp(1.125rem, 1.67vw, 1.5rem);
+    line-height: 1.45;
+  }
+  .album {
+    position: absolute;
+    inset: 0 0 0 49%;
+  }
+  .postcard,
+  .postcard img {
+    width: 100%;
+    height: 100%;
+  }
+  .postcard img {
+    object-fit: cover;
+    object-position: 49% center;
+  }
+  .album::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 1.5rem;
+    background: radial-gradient(
+        circle at left,
+        var(--paper) 1.43rem,
+        transparent 1.5rem
+      )
+      0 0/100% 2.875rem;
+  }
+  .note {
+    display: none;
+  }
+}
+@media (width < 768px) {
+  .landing {
+    background: #fff9eb;
+  }
+  .landing > * {
+    width: calc(100% - 2rem);
+    margin-inline: auto;
+  }
+  .landing main {
     flex-direction: column;
     justify-content: center;
     text-align: center;
@@ -123,20 +89,92 @@
   }
   .landing h1 {
     font-size: clamp(2.8rem, 12.5vw, 4rem);
+    font-weight: 750;
+    line-height: 0.97;
   }
   .album {
+    position: relative;
+    width: 100%;
     max-width: 28rem;
-    aspect-ratio: auto;
     padding-top: min(53vw, 17rem);
     text-align: left;
   }
+  .postcard,
+  .note {
+    background: white;
+    box-shadow:
+      0 2px 4px #4025001a,
+      0 12px 32px #56320924;
+  }
   .postcard {
+    position: absolute;
     top: 0;
+    width: 84%;
+    right: 4%;
+    padding: 2%;
+    transform: rotate(5deg);
+  }
+  .postcard::before {
+    content: "";
+    position: absolute;
+    left: 32%;
+    top: -3%;
+    width: 36%;
+    height: 8%;
+    transform: rotate(-10deg);
+    background: #ffdf77d9;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      98% 30%,
+      100% 53%,
+      98% 76%,
+      100% 100%,
+      0 100%,
+      2% 72%,
+      0 50%,
+      2% 25%
+    );
   }
   .note {
     position: relative;
     width: min(95%, 21rem);
     margin-left: 2%;
+    transform: rotate(-4deg);
     padding: 0.75rem 0.875rem 0;
+    border-radius: 4px;
+    font-size: 0.875rem;
+  }
+  .note h2 {
+    font-size: 1.35em;
+  }
+  .note p {
+    margin: 0.75rem 0 1rem;
+    min-height: 3em;
+  }
+  .plate {
+    width: 2.6em;
+    aspect-ratio: 1;
+    background: url("/assiettes.webp") 0 0 / 300% 200%;
+  }
+  .note button {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    width: 44px;
+  }
+  .note button:hover {
+    background: hsl(var(--secondary));
+  }
+  .landing::after {
+    content: "";
+    height: 24px;
+    background: conic-gradient(
+        #152ecf 25%,
+        transparent 0 50%,
+        #152ecf 0 75%,
+        transparent 0
+      )
+      0 0/24px 24px;
   }
 }
