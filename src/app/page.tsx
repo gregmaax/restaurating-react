@@ -1,4 +1,4 @@
-import "@fontsource-variable/fraunces/full-italic.css";
+import "@fontsource-variable/dm-sans/index.css";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -33,7 +33,9 @@ export default async function HomePage() {
             <br />
             adresses.
           </h1>
-          <p className="display-face mx-auto my-5 max-w-[26rem] text-balance text-lg italic leading-snug md:mx-0 md:my-6 md:pr-5 lg:my-8 lg:text-xl">
+          <p
+            className={`${styles.intro} mx-auto my-5 max-w-[26rem] text-balance text-lg font-medium leading-snug md:mx-0 md:my-6 md:pr-5 lg:my-8 lg:text-xl`}
+          >
             Classez vos restaurants, notez chaque visite et gardez en mémoire
             les plats à recommander.
           </p>

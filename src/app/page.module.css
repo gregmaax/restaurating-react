@@ -22,6 +22,10 @@
   letter-spacing: -0.05em;
   line-height: 0.97;
 }
+.intro {
+  font-family: "DM Sans Variable", sans-serif;
+  letter-spacing: -0.02em;
+}
 .album {
   position: relative;
   width: 100%;
