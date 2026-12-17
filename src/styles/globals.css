@@ -99,53 +99,6 @@
       "SOFT" 65,
       "WONK" 1;
   }
-  .landing {
-    @apply flex min-h-svh flex-col bg-[#fff9df] text-foreground;
-  }
-  .landing header,
-  .landing main {
-    @apply mx-auto w-full max-w-[1360px] px-4 sm:px-10 lg:px-16;
-  }
-  .landing main {
-    @apply grid flex-1 items-center gap-8 pb-10 pt-5 text-center md:grid-cols-2 md:pb-16 md:text-left;
-  }
-  .landing h1 {
-    @apply font-[750] text-primary;
-    font-size: clamp(2.8rem, 13vw, 5rem);
-    line-height: 0.98;
-    letter-spacing: -0.04em;
-    word-spacing: 0.045em;
-  }
-  .landing p {
-    @apply mx-auto mb-7 mt-5 max-w-[26rem] text-pretty leading-relaxed md:mx-0 lg:my-8 lg:text-lg;
-  }
-  .landing main img {
-    @apply mx-auto h-auto w-full max-w-[27rem] md:max-w-none;
-    border-radius: 50% 50% 0 0;
-  }
-  @media (min-width: 768px) {
-    .landing h1 {
-      font-size: clamp(3rem, 6.7vw, 5.85rem);
-    }
-  }
-  @media (min-width: 768px) and (orientation: portrait) {
-    .landing main {
-      @apply grid-cols-1 content-center text-center;
-    }
-    .landing h1 {
-      font-size: min(8vw, 5rem);
-    }
-    .landing p {
-      @apply mx-auto;
-    }
-    .landing main img {
-      width: min(62vw, 48svh);
-    }
-    .landing .privacy {
-      justify-content: center;
-    }
-  }
-  .landing::after,
   .form-panel::before {
     content: "";
     display: block;
