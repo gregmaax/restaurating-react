@@ -234,7 +234,7 @@ export function VisitLog({
             aria-label={`Historique de ${restaurant.name}, ${last ? `${count}, dernière visite ${date}` : "aucune visite"}`}
           >
             <History />
-            {last ? count : "Aucune visite"}
+            {last ? `${count} · ${date}` : "Aucune visite"}
           </Button>
         )}
       </DialogTrigger>
