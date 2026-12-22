@@ -15,9 +15,14 @@ export function UpdateCategoryDialog({ category }: { category: Category }) {
       title="Modifier la catégorie"
       description="Un nouveau nom, une nouvelle envie. Vos restaurants restent dans cette catégorie."
       trigger={
-        <Button variant="outline" size="sm">
-          <Pencil />
-          Modifier
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-muted-foreground hover:text-primary"
+          aria-label="Modifier la catégorie"
+          title="Modifier la catégorie"
+        >
+          <Pencil aria-hidden="true" />
         </Button>
       }
     >
