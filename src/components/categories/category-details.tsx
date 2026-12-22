@@ -27,7 +27,9 @@ export default async function CategoryDetails({
               : "Toutes les bonnes adresses de cette catégorie."}
           </p>
         </div>
-        <CreateRestaurantDialog categoryId={category.id} />
+        <div className="hidden md:block">
+          <CreateRestaurantDialog categoryId={category.id} />
+        </div>
       </div>
       {category.kind === "ORDINARY" && (
         <div className="mb-5 flex gap-2">
@@ -38,7 +40,11 @@ export default async function CategoryDetails({
       <div className="mb-4">
         <CollectionStats restaurants={restaurants} />
       </div>
-      <RestaurantList restaurants={restaurants} categories={categories} />
+      <RestaurantList
+        categoryId={category.id}
+        restaurants={restaurants}
+        categories={categories}
+      />
     </>
   );
 }

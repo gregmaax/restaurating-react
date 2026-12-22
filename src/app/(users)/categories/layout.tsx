@@ -1,14 +1,20 @@
 import { SidebarProvider } from "~/components/ui/sidebar";
-import { SideMenuWrapper } from "~/components/shared/side-menu-wrapper";
+import { SideMenu } from "~/components/shared/side-menu";
+import { getSpecificUserCategories } from "~/server/queries/categories";
+import { currentUser } from "~/lib/auth";
 import { AppHeader } from "~/components/shared/app-header";
 
 export const dynamic = "force-dynamic";
 
-export default function HomeLayout({
+export default async function HomeLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const [categories, user] = await Promise.all([
+    getSpecificUserCategories(),
+    currentUser(),
+  ]);
   return (
     <SidebarProvider>
       <a
@@ -17,9 +23,9 @@ export default function HomeLayout({
       >
         Aller au contenu
       </a>
-      <SideMenuWrapper />
+      <SideMenu categories={categories} user={user} />
       <div className="app-surface">
-        <AppHeader />
+        <AppHeader user={user} />
         <main id="main-content" className="page-content">
           {children}
         </main>

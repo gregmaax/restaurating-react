@@ -1,8 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { CategoryBookmark } from "~/components/categories/category-bookmark";
 import Link from "next/link";
-import { House, ChevronUp, Bookmark, LogOut } from "lucide-react";
+import { House } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -16,14 +17,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "~/components/ui/sidebar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
-import { LogoutButton } from "~/components/auth/logout-button";
-import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
+import { ProfileMenu } from "./profile-menu";
 import { CreateCategoryDialog } from "~/components/categories/create-category-dialog";
 import { Brand } from "./brand";
 
@@ -38,14 +32,8 @@ export function SideMenu({
   user: (User & { role: "ADMIN" | "USER"; isOAuth: boolean }) | undefined;
 }) {
   const pathname = usePathname();
-  const { setOpenMobile } = useSidebar();
-  const initials =
-    user?.name
-      ?.split(/\s+/)
-      .slice(0, 2)
-      .map((word) => word[0])
-      .join("")
-      .toUpperCase() ?? "U";
+  const { isMobile } = useSidebar();
+  if (isMobile) return null;
   return (
     <Sidebar
       className="border-sidebar-border"
@@ -53,11 +41,7 @@ export function SideMenu({
       collapsible="offcanvas"
     >
       <SidebarHeader className="px-5 pb-5 pt-7">
-        <Link
-          href="/categories"
-          aria-label="Restaurating, accueil"
-          onClick={() => setOpenMobile(false)}
-        >
+        <Link href="/categories" aria-label="Restaurating, accueil">
           <Brand />
         </Link>
       </SidebarHeader>
@@ -71,7 +55,7 @@ export function SideMenu({
                   isActive={pathname === "/categories"}
                   className="h-11 rounded-2xl px-3 font-medium data-[active=true]:text-primary"
                 >
-                  <Link href="/categories" onClick={() => setOpenMobile(false)}>
+                  <Link href="/categories">
                     <House />
                     <span>Mes adresses</span>
                   </Link>
@@ -102,19 +86,8 @@ export function SideMenu({
                     isActive={pathname === `/categories/${category.slug}`}
                     className="h-11 rounded-2xl px-3 data-[active=true]:text-primary"
                   >
-                    <Link
-                      href={`/categories/${category.slug}`}
-                      onClick={() => setOpenMobile(false)}
-                    >
-                      <Bookmark
-                        className={
-                          index % 3 === 0
-                            ? "fill-[#ffb5ab] text-[#c22a20]"
-                            : index % 3 === 1
-                              ? "fill-[#ffda58] text-[#975e00]"
-                              : "fill-[#b2c5ff] text-primary"
-                        }
-                      />
+                    <Link href={`/categories/${category.slug}`}>
+                      <CategoryBookmark index={index} />
                       <span className="truncate">{category.name}</span>
                     </Link>
                   </SidebarMenuButton>
@@ -127,38 +100,7 @@ export function SideMenu({
       <SidebarFooter className="m-4 mt-6 border-t px-0 pt-4">
         <SidebarMenu>
           <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton className="h-14 px-2">
-                  <Avatar className="h-9 w-9">
-                    <AvatarImage src={user?.image ?? ""} alt="" />
-                    <AvatarFallback className="bg-[#ffecad] text-xs font-semibold text-primary">
-                      {initials}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-foreground">
-                      {user?.name?.trim() ? user.name : "Mon profil"}
-                    </span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {user?.email}
-                    </span>
-                  </span>
-                  <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                side="top"
-                className="w-[--radix-popper-anchor-width]"
-              >
-                <LogoutButton>
-                  <DropdownMenuItem className="cursor-pointer">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Déconnexion
-                  </DropdownMenuItem>
-                </LogoutButton>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <ProfileMenu user={user} />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

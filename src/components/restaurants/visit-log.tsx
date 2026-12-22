@@ -58,7 +58,7 @@ export function VisitEditor({
           <Button
             variant="ghost"
             size="icon"
-            className="-mr-2 size-8 text-muted-foreground [&_svg]:size-3.5"
+            className="-mr-2 size-8 text-muted-foreground max-md:size-11 [&_svg]:size-3.5"
             aria-label={
               visit.visitedOn
                 ? `Modifier la visite du ${dateLabel(visit.visitedOn)}`
@@ -72,7 +72,9 @@ export function VisitEditor({
             variant={inHistory ? "default" : "custom_secondary"}
             size="sm"
             className={
-              inHistory ? "w-full text-[13px]" : "gap-1.5 text-xs text-primary"
+              inHistory
+                ? "w-full text-[13px] max-md:h-11"
+                : "gap-1.5 text-xs text-primary"
             }
           >
             <Plus />
@@ -165,7 +167,7 @@ function VisitForm({
       <FormError message={error} />
       {!confirm && (
         <Button
-          className="h-9 w-full text-[13px]"
+          className="h-9 w-full text-[13px] max-md:h-11"
           disabled={pending}
           type="submit"
         >
@@ -213,7 +215,15 @@ function VisitForm({
   );
 }
 
-export function VisitLog({ restaurant }: { restaurant: RestaurantWithVisits }) {
+export function VisitLog({
+  restaurant,
+  trigger,
+  details,
+}: {
+  restaurant: RestaurantWithVisits;
+  trigger?: React.ReactElement;
+  details?: React.ReactNode;
+}) {
   const { history, rating } = restaurant;
   const last = history[0];
   const count = `${history.length} visite${history.length > 1 ? "s" : ""}`;
@@ -223,15 +233,17 @@ export function VisitLog({ restaurant }: { restaurant: RestaurantWithVisits }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button
-          variant="link"
-          size="sm"
-          className="h-8 gap-1.5 px-0 text-xs text-[#196b58] [&_svg]:size-3.5"
-          aria-label={`Historique de ${restaurant.name}, ${last ? `${count}, dernière visite ${date}` : "aucune visite"}`}
-        >
-          <History />
-          {last ? `${count} · ${date}` : "Aucune visite"}
-        </Button>
+        {trigger ?? (
+          <Button
+            variant="link"
+            size="sm"
+            className="h-8 gap-1.5 px-0 text-xs text-[#196b58] [&_svg]:size-3.5"
+            aria-label={`Historique de ${restaurant.name}, ${last ? `${count}, dernière visite ${date}` : "aucune visite"}`}
+          >
+            <History />
+            {last ? `${count} · ${date}` : "Aucune visite"}
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent
         className="flex max-h-[90dvh] max-w-[430px] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:rounded-2xl"
@@ -257,52 +269,55 @@ export function VisitLog({ restaurant }: { restaurant: RestaurantWithVisits }) {
                 <History size={14} />
                 {count}
               </span>
-              {history.length > 1 && rating != null && (
+              {(!!details || history.length > 1) && rating != null && (
                 <span>Moyenne de {formatRating(rating)} / 10</span>
               )}
             </DialogDescription>
           </div>
         </div>
-        <ol className="min-h-0 overflow-y-auto overscroll-contain px-5 py-1">
-          {history.map((visit) => (
-            <li
-              key={visit.id}
-              className="relative pb-3 pl-5 after:absolute after:bottom-[-1rem] after:left-1 after:top-4 after:w-px after:bg-emerald-100 last:pb-0 last:after:hidden"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute left-0 top-3 z-10 size-[9px] rounded-full bg-[#196b58] ring-4 ring-white"
-              />
-              <div className="flex items-center gap-2">
-                <span className="mr-auto text-[13px] font-semibold">
-                  {visit.visitedOn ? (
-                    <time dateTime={visit.visitedOn}>
-                      {dateLabel(visit.visitedOn, { dateStyle: "long" })}
-                    </time>
+        <div className="min-h-0 overflow-y-auto overscroll-contain">
+          {details}
+          <ol className="px-5 py-1">
+            {history.map((visit) => (
+              <li
+                key={visit.id}
+                className="relative pb-3 pl-5 after:absolute after:bottom-[-1rem] after:left-1 after:top-4 after:w-px after:bg-emerald-100 last:pb-0 last:after:hidden"
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-3 z-10 size-[9px] rounded-full bg-[#196b58] ring-4 ring-white"
+                />
+                <div className="flex items-center gap-2">
+                  <span className="mr-auto text-[13px] font-semibold">
+                    {visit.visitedOn ? (
+                      <time dateTime={visit.visitedOn}>
+                        {dateLabel(visit.visitedOn, { dateStyle: "long" })}
+                      </time>
+                    ) : (
+                      "Visite sans date"
+                    )}
+                  </span>
+                  {visit.rating == null ? (
+                    <span className="whitespace-nowrap text-xs text-muted-foreground">
+                      Sans note
+                    </span>
                   ) : (
-                    "Visite sans date"
+                    <span className="whitespace-nowrap rounded-full bg-secondary px-2 py-1 text-xs font-bold tabular-nums text-primary">
+                      {formatRating(visit.rating)}{" "}
+                      <span className="font-medium">/ 10</span>
+                    </span>
                   )}
-                </span>
-                {visit.rating == null ? (
-                  <span className="whitespace-nowrap text-xs text-muted-foreground">
-                    Sans note
-                  </span>
-                ) : (
-                  <span className="whitespace-nowrap rounded-full bg-secondary px-2 py-1 text-xs font-bold tabular-nums text-primary">
-                    {formatRating(visit.rating)}{" "}
-                    <span className="font-medium">/ 10</span>
-                  </span>
+                  <VisitEditor restaurant={restaurant} visit={visit} />
+                </div>
+                {visit.comment && (
+                  <p className="whitespace-pre-line pr-4 text-[13px] leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+                    {visit.comment}
+                  </p>
                 )}
-                <VisitEditor restaurant={restaurant} visit={visit} />
-              </div>
-              {visit.comment && (
-                <p className="whitespace-pre-line pr-4 text-[13px] leading-5 text-muted-foreground [overflow-wrap:anywhere]">
-                  {visit.comment}
-                </p>
-              )}
-            </li>
-          ))}
-        </ol>
+              </li>
+            ))}
+          </ol>
+        </div>
         <div className="p-5 pt-4">
           <VisitEditor restaurant={restaurant} inHistory />
         </div>

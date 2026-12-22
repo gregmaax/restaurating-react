@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { getSpecificUserCategories } from "~/server/queries/categories";
 import { getAllUserRestaurants } from "~/server/queries/restaurants";
 import RestaurantList from "~/components/restaurants/restaurants-list";
@@ -7,20 +5,21 @@ import { CollectionStats } from "~/components/collection/collection-stats";
 import { CreateRestaurantDialog } from "~/components/restaurants/create-restaurant-dialog";
 import { CreateCategoryDialog } from "~/components/categories/create-category-dialog";
 
+import { CategoryIndex } from "~/components/categories/category-index";
+
 export const dynamic = "force-dynamic";
 
-export default async function CategoryPage() {
+export default async function CategoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string }>;
+}) {
   const [categories, restaurants] = await Promise.all([
     getSpecificUserCategories(),
     getAllUserRestaurants(),
   ]);
-  const restaurantCounts = new Map<string, number>();
-  for (const restaurant of restaurants) {
-    restaurantCounts.set(
-      restaurant.categoryId,
-      (restaurantCounts.get(restaurant.categoryId) ?? 0) + 1,
-    );
-  }
+  if ((await searchParams).view === "categories")
+    return <CategoryIndex categories={categories} restaurants={restaurants} />;
   return (
     <>
       <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
@@ -28,36 +27,11 @@ export default async function CategoryPage() {
           <h1 className="page-title">Mes adresses</h1>
           <CollectionStats restaurants={restaurants} />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="hidden flex-wrap gap-2 md:flex">
           <CreateRestaurantDialog categories={categories} />
           {categories.length === 0 && <CreateCategoryDialog />}
         </div>
       </header>
-      {categories.length > 0 && (
-        <nav className="mb-3 md:hidden" aria-label="Mes catégories">
-          <div className="flex gap-2 overflow-x-auto p-1">
-            {categories.map((category) => {
-              const count = restaurantCounts.get(category.id) ?? 0;
-              return (
-                <Link
-                  key={category.id}
-                  href={`/categories/${category.slug}`}
-                  className="relative flex min-h-11 max-w-[240px] shrink-0 items-center gap-2 rounded-2xl border px-4 text-sm hover:border-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <span className="truncate">{category.name}</span>
-                  <span className="text-xs tabular-nums text-muted-foreground">
-                    {count}
-                    <span className="sr-only">
-                      {" "}
-                      restaurant{count > 1 ? "s" : ""}
-                    </span>
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
-      )}
       <RestaurantList restaurants={restaurants} categories={categories} />
     </>
   );
