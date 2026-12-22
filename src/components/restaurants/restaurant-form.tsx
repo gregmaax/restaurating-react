@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsMobile } from "../hooks/use-mobile";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "../ui/button";
@@ -44,6 +45,7 @@ export default function RestaurantForm({
   const [error, setError] = useState<string | undefined>("");
   const router = useRouter();
 
+  const mobile = useIsMobile();
   const isUpdating = !!restaurant;
 
   //form definition
@@ -94,6 +96,55 @@ export default function RestaurantForm({
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField
             control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Nom</FormLabel>
+                {isUpdating ? (
+                  <FormControl>
+                    <Input
+                      {...field}
+                      disabled={isPending}
+                      placeholder="Le nom de cette bonne table"
+                    />
+                  </FormControl>
+                ) : (
+                  <RestaurantName
+                    field={field}
+                    disabled={isPending}
+                    onSelect={({ city, street }) => {
+                      const options = {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      };
+                      form.setValue("city", city, options);
+                      form.setValue("address", street ?? "", options);
+                    }}
+                  />
+                )}
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="city"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Ville</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    disabled={isPending}
+                    placeholder="Paris, Lyon, Bordeaux…"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
             name="categoryId"
             render={({ field }) =>
               categories?.length ? (
@@ -130,99 +181,63 @@ export default function RestaurantForm({
               )
             }
           />
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Nom</FormLabel>
-                {isUpdating ? (
+          <details
+            open={
+              !mobile ||
+              isUpdating ||
+              !!form.formState.errors.address ||
+              !!form.formState.errors.description
+            }
+            className="space-y-3"
+          >
+            <summary className="cursor-pointer py-3 text-sm font-medium text-primary">
+              Adresse et description
+            </summary>
+            <FormField
+              control={form.control}
+              name="address"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    Adresse{" "}
+                    <span className="font-normal text-muted-foreground">
+                      facultative
+                    </span>
+                  </FormLabel>
                   <FormControl>
                     <Input
                       {...field}
                       disabled={isPending}
-                      placeholder="Le nom de cette bonne table"
+                      placeholder="12 rue des Lilas"
                     />
                   </FormControl>
-                ) : (
-                  <RestaurantName
-                    field={field}
-                    disabled={isPending}
-                    onSelect={({ city, street }) => {
-                      const options = {
-                        shouldDirty: true,
-                        shouldValidate: true,
-                      };
-                      form.setValue("city", city, options);
-                      form.setValue("address", street ?? "", options);
-                    }}
-                  />
-                )}
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="address"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  Adresse{" "}
-                  <span className="font-normal text-muted-foreground">
-                    facultative
-                  </span>
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    disabled={isPending}
-                    placeholder="12 rue des Lilas"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="city"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Ville</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    disabled={isPending}
-                    placeholder="Paris, Lyon, Bordeaux…"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="description"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  Description du restaurant{" "}
-                  <span className="font-normal text-muted-foreground">
-                    facultatif
-                  </span>
-                </FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder="La cuisine, le quartier, la terrasse…"
-                    {...field}
-                    disabled={isPending}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    Description du restaurant{" "}
+                    <span className="font-normal text-muted-foreground">
+                      facultatif
+                    </span>
+                  </FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="La cuisine, le quartier, la terrasse…"
+                      {...field}
+                      disabled={isPending}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </details>{" "}
           {!isUpdating && (
             <FormField
               control={form.control}

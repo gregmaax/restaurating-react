@@ -55,6 +55,23 @@ export function VisitFields({
             {rating == null ? "Sans note" : `${formatRating(rating)} / 10`}
           </span>
         </div>
+        <div
+          className="grid grid-cols-5 gap-1.5 md:hidden"
+          role="group"
+          aria-label="Note rapide"
+        >
+          {Array.from({ length: 10 }, (_, i) => i + 1).map((score) => (
+            <button
+              type="button"
+              className="min-h-11 rounded-xl bg-secondary font-semibold text-primary aria-pressed:bg-[#ffe275] aria-pressed:text-foreground"
+              key={score}
+              aria-pressed={rating === score}
+              onClick={() => onChange({ ...value, rating: score })}
+            >
+              {score}
+            </button>
+          ))}
+        </div>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span>0</span>
           <input

@@ -7,9 +7,11 @@ import { EditorPanel } from "../shared/editor-panel";
 import type { Category } from "~/server/db/schema";
 
 export function CreateRestaurantDialog({
+  compact = false,
   categoryId = "",
   categories,
 }: {
+  compact?: boolean;
   categoryId?: string;
   categories?: Category[];
 }) {
@@ -21,9 +23,9 @@ export function CreateRestaurantDialog({
       title="Ajouter un restaurant"
       description="Une adresse à essayer ? Vous pourrez la noter après votre visite."
       trigger={
-        <Button className="px-5">
+        <Button className={compact ? "h-12 rounded-2xl px-3" : "px-5"}>
           <Plus />
-          Ajouter un restaurant
+          {compact ? "Ajouter" : "Ajouter un restaurant"}
         </Button>
       }
     >
