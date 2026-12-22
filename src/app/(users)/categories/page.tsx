@@ -5,13 +5,21 @@ import { CollectionStats } from "~/components/collection/collection-stats";
 import { CreateRestaurantDialog } from "~/components/restaurants/create-restaurant-dialog";
 import { CreateCategoryDialog } from "~/components/categories/create-category-dialog";
 
+import { CategoryIndex } from "~/components/categories/category-index";
+
 export const dynamic = "force-dynamic";
 
-export default async function CategoryPage() {
+export default async function CategoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string }>;
+}) {
   const [categories, restaurants] = await Promise.all([
     getSpecificUserCategories(),
     getAllUserRestaurants(),
   ]);
+  if ((await searchParams).view === "categories")
+    return <CategoryIndex categories={categories} restaurants={restaurants} />;
   return (
     <>
       <header className="mb-5 flex flex-wrap items-center justify-between gap-4">

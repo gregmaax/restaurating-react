@@ -22,7 +22,7 @@ export function MobileAddMenu({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button className="h-12 rounded-2xl px-3">
+        <Button className="h-12 flex-col gap-1 rounded-2xl px-1 text-xs">
           <Plus /> Ajouter
         </Button>
       </SheetTrigger>

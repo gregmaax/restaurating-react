@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { MobileNav } from "./mobile-nav";
 
 import { useIsMobile } from "../hooks/use-mobile";
 import {
@@ -10,14 +10,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "../ui/sheet";
-import { MobileAddMenu } from "./mobile-add-menu";
+
 import { NotebookEntry } from "./notebook-entry";
 import { favoriteThreshold } from "~/lib/rating";
 import { ExportRestaurants } from "./export-restaurants";
 import { TablePicker } from "./table-picker";
 import { useMemo, useState } from "react";
 import {
-  BookOpen,
   SlidersHorizontal,
   LayoutGrid,
   List,
@@ -215,29 +214,12 @@ export default function RestaurantList({
             </Sheet>
           </div>
           <div className="mb-2 mt-1">{tabsControl}</div>
-          <nav
-            aria-label="Carnet"
-            className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 items-center border-t bg-white px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_16px_#14237a08]"
-          >
-            <Link
-              href="/categories"
-              onClick={() => {
-                if (!categoryId) {
-                  resetFilters();
-                  window.scrollTo(0, 0);
-                }
-              }}
-              className="flex h-12 flex-col items-center justify-center gap-1 text-xs font-medium text-primary"
-            >
-              <BookOpen size={18} />
-              Adresses
-            </Link>
-            <MobileAddMenu
-              categoryId={categoryId}
-              categories={categoryId ? undefined : categories}
-            />
-            <TablePicker categories={categories} results={visible} />
-          </nav>
+          <MobileNav
+            categoryId={categoryId}
+            categories={categories}
+            results={visible}
+            onCarnet={resetFilters}
+          />
         </>
       ) : (
         <div className="collection-controls">
