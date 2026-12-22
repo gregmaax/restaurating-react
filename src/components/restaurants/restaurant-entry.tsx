@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { RestaurantMotif } from "./restaurant-motif";
 import { formatRating } from "~/lib/rating";
 import { MapPin } from "lucide-react";
 import type { Category } from "~/server/db/schema";
@@ -20,7 +19,6 @@ export function RestaurantEntry({
   const { id, name, city, rating, description } = restaurant;
   return (
     <article className="entry">
-      <RestaurantMotif restaurant={restaurant} />
       <h3 className="display-face">{name}</h3>
       <span className="entry-city">
         <MapPin aria-hidden="true" size={14} />
