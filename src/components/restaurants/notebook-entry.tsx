@@ -1,3 +1,4 @@
+import { VisitStamp } from "./visit-stamp";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { formatRating } from "~/lib/rating";
@@ -23,7 +24,8 @@ export function NotebookEntry({
       restaurant={restaurant}
       trigger={
         trigger ?? (
-          <button className="flex w-full items-center gap-3 py-4 text-left">
+          <button className="flex w-full items-center gap-2 py-4 text-left">
+            <VisitStamp restaurant={restaurant} />
             <span className="min-w-0 flex-1">
               <span className="display-face block truncate text-lg font-bold tracking-tight">
                 {name}
