@@ -10,7 +10,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "../ui/sheet";
-import { CreateRestaurantDialog } from "./create-restaurant-dialog";
+import { MobileAddMenu } from "./mobile-add-menu";
 import { NotebookEntry } from "./notebook-entry";
 import { favoriteThreshold } from "~/lib/rating";
 import { ExportRestaurants } from "./export-restaurants";
@@ -232,8 +232,7 @@ export default function RestaurantList({
               <BookOpen size={18} />
               Adresses
             </Link>
-            <CreateRestaurantDialog
-              compact
+            <MobileAddMenu
               categoryId={categoryId}
               categories={categoryId ? undefined : categories}
             />
