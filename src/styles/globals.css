@@ -168,16 +168,12 @@
   .entry {
     @apply grid items-center gap-x-3 rounded-2xl border bg-white px-5 pb-3 pt-4;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto 1fr auto auto;
-    grid-template-areas: "stamp rating" "title title" "city city" "note note" "meta meta" "actions actions";
+    grid-template-rows: auto auto 1fr auto auto;
+    grid-template-areas: "title title" "city rating" "note note" "meta meta" "actions actions";
     overflow-wrap: anywhere;
   }
-  .entry .visit-stamp {
-    grid-area: stamp;
-    @apply -ml-1 w-28;
-  }
   .entry h3 {
-    @apply mt-2 text-[1.4rem] font-bold leading-tight tracking-[-.035em];
+    @apply text-[1.4rem] font-bold leading-tight tracking-[-.035em];
     grid-area: title;
   }
   @container (max-width: 31rem) {
@@ -223,15 +219,10 @@
   }
   .compact .entry {
     @apply gap-x-2 gap-y-1 rounded-none border-0 border-b px-3 py-3 last:border-b-0 sm:gap-x-4 sm:px-5;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "stamp title title" "stamp city rating" "stamp note note" "meta meta meta" "actions actions actions";
     grid-template-rows: auto auto auto auto auto;
   }
-  .compact .visit-stamp {
-    @apply ml-0 w-20;
-  }
   .compact .entry h3 {
-    @apply mt-0 text-lg;
+    @apply text-lg;
   }
   .compact .entry-city,
   .compact .entry-rating {
@@ -251,8 +242,8 @@
   }
   @container (min-width: 52rem) {
     .compact .entry {
-      grid-template-areas: "stamp title city rating actions" "stamp note meta meta actions";
-      grid-template-columns: auto minmax(0, 1fr) minmax(12rem, 24%) 5rem auto;
+      grid-template-areas: "title city rating actions" "note meta meta actions";
+      grid-template-columns: minmax(0, 1fr) minmax(12rem, 24%) 5rem auto;
       grid-template-rows: auto auto;
     }
 
