@@ -3,7 +3,6 @@ import { ChevronRight } from "lucide-react";
 import { formatRating } from "~/lib/rating";
 import type { Category } from "~/server/db/schema";
 import type { RestaurantWithVisits } from "~/server/queries/restaurants";
-import { RestaurantMotif } from "./restaurant-motif";
 import { VisitLog } from "./visit-log";
 import { UpdateRestaurantDialog } from "./update-restaurant-dialog";
 import DeleteRestaurantDialog from "./delete-restaurant-dialog";
@@ -25,10 +24,6 @@ export function NotebookEntry({
       trigger={
         trigger ?? (
           <button className="flex w-full items-center gap-3 py-4 text-left">
-            <RestaurantMotif
-              restaurant={restaurant}
-              className="!w-12 shrink-0"
-            />
             <span className="min-w-0 flex-1">
               <span className="display-face block truncate text-lg font-bold tracking-tight">
                 {name}

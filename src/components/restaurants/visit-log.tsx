@@ -10,7 +10,6 @@ import type {
   RestaurantWithVisits,
   VisitEntry,
 } from "~/server/queries/restaurants";
-import { RestaurantMotif } from "./restaurant-motif";
 import {
   Dialog,
   DialogTrigger,
@@ -86,19 +85,13 @@ export function VisitEditor({
         className="max-h-[90dvh] max-w-[390px] overflow-y-auto rounded-2xl p-5 sm:rounded-2xl"
         onOpenAutoFocus={focusDialog}
       >
-        <div className="flex items-center gap-3 pr-6">
-          <RestaurantMotif
-            restaurant={restaurant}
-            className="size-12 shrink-0"
-          />
-          <div className="min-w-0">
-            <DialogTitle className="display-face text-xl font-bold">
-              {visit ? "Modifier la visite" : "Nouvelle visite"}
-            </DialogTitle>
-            <DialogDescription className="text-[13px] [overflow-wrap:anywhere]">
-              {restaurant.name}
-            </DialogDescription>
-          </div>
+        <div className="min-w-0 pr-6">
+          <DialogTitle className="display-face text-xl font-bold">
+            {visit ? "Modifier la visite" : "Nouvelle visite"}
+          </DialogTitle>
+          <DialogDescription className="text-[13px] [overflow-wrap:anywhere]">
+            {restaurant.name}
+          </DialogDescription>
         </div>
         <VisitForm
           visit={visit}
@@ -249,31 +242,23 @@ export function VisitLog({
         className="flex max-h-[90dvh] max-w-[430px] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:rounded-2xl"
         onOpenAutoFocus={focusDialog}
       >
-        <div className="flex items-center gap-3 px-5 pb-3 pr-10 pt-5">
-          <RestaurantMotif
-            restaurant={restaurant}
-            className="size-12 shrink-0"
-          />
-          <div className="min-w-0">
-            <DialogTitle className="display-face line-clamp-2 text-xl font-bold [overflow-wrap:anywhere]">
-              <span className="sr-only">Historique de </span>
-              {restaurant.name}
-            </DialogTitle>
-            <DialogDescription className="mt-1 flex flex-wrap items-center gap-x-2 text-xs">
-              <span className="w-full [overflow-wrap:anywhere]">
-                {[restaurant.address, restaurant.city]
-                  .filter(Boolean)
-                  .join(", ")}
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#196b58]">
-                <History size={14} />
-                {count}
-              </span>
-              {(!!details || history.length > 1) && rating != null && (
-                <span>Moyenne de {formatRating(rating)} / 10</span>
-              )}
-            </DialogDescription>
-          </div>
+        <div className="min-w-0 px-5 pb-3 pr-10 pt-5">
+          <DialogTitle className="display-face line-clamp-2 text-xl font-bold [overflow-wrap:anywhere]">
+            <span className="sr-only">Historique de </span>
+            {restaurant.name}
+          </DialogTitle>
+          <DialogDescription className="mt-1 flex flex-wrap items-center gap-x-2 text-xs">
+            <span className="w-full [overflow-wrap:anywhere]">
+              {[restaurant.address, restaurant.city].filter(Boolean).join(", ")}
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#196b58]">
+              <History size={14} />
+              {count}
+            </span>
+            {(!!details || history.length > 1) && rating != null && (
+              <span>Moyenne de {formatRating(rating)} / 10</span>
+            )}
+          </DialogDescription>
         </div>
         <div className="min-h-0 overflow-y-auto overscroll-contain">
           {details}
