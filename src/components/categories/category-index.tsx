@@ -50,7 +50,9 @@ export function CategoryIndex({
           occasion.
         </p>
       )}
-      <CreateCategoryDialog />
+      <div className="hidden md:block">
+        <CreateCategoryDialog />
+      </div>
       <MobileNav categoryIndex categories={categories} results={restaurants} />
     </section>
   );
