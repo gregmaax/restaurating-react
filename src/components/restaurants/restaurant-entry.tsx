@@ -1,3 +1,4 @@
+import { VisitStamp } from "./visit-stamp";
 import Link from "next/link";
 import { formatRating } from "~/lib/rating";
 import { MapPin } from "lucide-react";
@@ -19,6 +20,7 @@ export function RestaurantEntry({
   const { id, name, city, rating, description } = restaurant;
   return (
     <article className="entry">
+      <VisitStamp restaurant={restaurant} />
       <h3 className="display-face">{name}</h3>
       <span className="entry-city">
         <MapPin aria-hidden="true" size={14} />
