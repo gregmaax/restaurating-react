@@ -51,12 +51,13 @@ export default function DeleteCategoryDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button
-          size="sm"
+          size="icon"
+          aria-label="Supprimer la catégorie"
+          title="Supprimer la catégorie"
           variant="ghost"
           className="text-muted-foreground hover:bg-red-50 hover:text-destructive"
         >
-          <Trash2 className="mr-2 h-4 w-4" />
-          Supprimer
+          <Trash2 aria-hidden="true" />
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">

@@ -1,17 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { SidebarTrigger, useSidebar } from "~/components/ui/sidebar";
 import { Brand } from "./brand";
 
 import { ProfileMenu } from "./profile-menu";
 import type { User } from "next-auth";
 export function AppHeader({ user }: { user?: User }) {
-  const pathname = usePathname();
   const { open } = useSidebar();
-  const home = pathname === "/categories" || pathname === "/";
 
   return (
     <header className="flex items-center justify-between gap-3 border-b px-4 py-3 md:border-0 md:p-0">
@@ -22,17 +18,6 @@ export function AppHeader({ user }: { user?: User }) {
         <Brand />
       </Link>
       <ProfileMenu mobile user={user} />
-      {!home && (
-        <div className="mx-auto hidden w-full max-w-[1280px] px-10 pt-8 md:block lg:px-14 lg:pt-12">
-          <Link
-            href="/categories"
-            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary"
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            Mes adresses
-          </Link>
-        </div>
-      )}
     </header>
   );
 }
